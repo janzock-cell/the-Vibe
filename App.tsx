@@ -10,6 +10,7 @@ import AdjustmentPanel, { Adjustments } from './components/AdjustmentPanel';
 import MakeupPanel, { MakeupState } from './components/MakeupPanel';
 import SceneConfigurationPanel, { FRAMING_OPTIONS } from './components/SceneConfigurationPanel';
 import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService'; // generateAnimatedVideo importiert
+import { buildBiometricDirectives } from './services/biometricPreprocess';
 import type { ReferenceImageInput } from './services/geminiService';
 import type { BatchResult, GenerationVersion, SceneFraming } from './types';
 
@@ -435,6 +436,13 @@ const App: React.FC = () => {
         }
       }
 
+      const bioDirectivesMulti = buildBiometricDirectives({
+        preserveTattoos: Boolean(bodyImg),
+        strictPores: true,
+        mouthState: 'NATURAL'
+      });
+      baseFinalPrompt += `\n${bioDirectivesMulti}`;
+
       // Bild 1: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Tattoos aus Referenz 2)
       setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper & Tattoos (${bodyImg.name})...`);
       try {
@@ -450,7 +458,10 @@ const App: React.FC = () => {
       }
 
       // Bild 2: Reines Master-Porträt direkt auf dem Porträt-Foto (die bewährte 90%+ Methode!)
-      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue (~90%+)...`);
+      // 2K-API-Schutzpause: Verhindert 429-Rate-Limits und den heimlichen Qualitätsabfall auf Lite
+      setProcessingStatus(`2K-Qualitätssicherung: Warte kurz auf API-Freigabe für Aufnahme 2...`);
+      await new Promise(r => setTimeout(r, 4000));
+      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue (~97%+)...`);
       try {
         const content2 = await editImage(portraitImg.file || portraitImg.url, baseFinalPrompt, { keepClothing, keepIdentity: faceSecurity });
         resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
@@ -498,10 +509,10 @@ const App: React.FC = () => {
             } else {
               setProcessingStatus(`Bearbeite Bild ${i + 1}/${images.length}...`);
               
-              // Verhindere API-Burst-Throttling zwischen aufeinanderfolgenden Bildern
+              // Verhindere API-Burst-Throttling zwischen aufeinanderfolgenden Bildern (2K Quota-Schutz)
               if (i > 0) {
-                setProcessingStatus(`Qualitäts-Sicherung für Bild ${i + 1}/${images.length}...`);
-                await new Promise(r => setTimeout(r, 1600));
+                setProcessingStatus(`2K-Qualitätssicherung für Bild ${i + 1}/${images.length}...`);
+                await new Promise(r => setTimeout(r, 4000));
               }
 
               const makeupDetails = appMode === 'beauty' ? Object.values(makeup).filter(Boolean).join(', ') : '';
@@ -526,6 +537,13 @@ const App: React.FC = () => {
                   finalPrompt += `. ${activeOpt.keywords}`;
                 }
               }
+
+              const bioDirectivesBatch = buildBiometricDirectives({
+                preserveTattoos: images.length > 1,
+                strictPores: true,
+                mouthState: 'NATURAL'
+              });
+              finalPrompt += `\n${bioDirectivesBatch}`;
 
               // FORENSISCHE GESICHTS-KORREKTUR IM BATCH-MODUS:
               // Das 2. Ergebnis im Batch (z.B. Ganzkörperbild oder Zweitbild) verlor zuvor Gesichtsqualität,

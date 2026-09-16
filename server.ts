@@ -177,10 +177,12 @@ ${photorealismDirective}`;
       const requestParts = [...imageParts, { text: finalPrompt }];
 
       // Flagship gemini-3.1-flash-image with 2K resolution is primary.
-      // Retry transient errors/rate limits before dropping down to lite to prevent quality loss in batch mode.
+      // Retry transient errors/rate limits with exponential backoff before dropping down to lite to prevent quality loss in batch mode.
+      const MODELS_TO_TRY = ['gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image'];
       let finalImageResult: string | null = null;
       let lastFinishReason: string | null = null;
       let lastTextResult: string | null = null;
+      let successfulModelName: string = 'gemini-3.1-flash-image';
 
       const runWithModel = async (modelName: string, parts: any[]) => {
         const config: any = {
@@ -199,18 +201,21 @@ ${photorealismDirective}`;
         return extractFromResponse(response);
       };
 
-      // Step 1: Try flagship model up to 2 times with a short pause if rate-limited
-      for (let attempt = 1; attempt <= 2; attempt++) {
+      // Step 1: Try flagship model gemini-3.1-flash-image (2K) up to 3 times with exponential backoff
+      const delays = [0, 3000, 6000];
+      for (let attempt = 1; attempt <= 3; attempt++) {
         try {
           if (attempt > 1) {
-            console.log(`[Batch-Stabilität] Pause 1.8s vor erneutem Versuch mit gemini-3.1-flash-image...`);
-            await new Promise(r => setTimeout(r, 1800));
+            const waitMs = delays[attempt - 1];
+            console.log(`[2K-Stabilität] Pause ${waitMs / 1000}s vor erneutem Versuch ${attempt} mit gemini-3.1-flash-image (2K)...`);
+            await new Promise(r => setTimeout(r, waitMs));
           }
           const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-image', requestParts);
           lastFinishReason = finishReason;
           if (textResult) lastTextResult = textResult;
           if (imageResult) {
             finalImageResult = imageResult;
+            successfulModelName = 'gemini-3.1-flash-image';
             console.log(`[Erfolg] Hochauflösendes 2K-Ergebnis mit gemini-3.1-flash-image generiert.`);
             break;
           }
@@ -219,15 +224,16 @@ ${photorealismDirective}`;
         }
       }
 
-      // Step 2: Only if flagship failed after retries, try backup model
+      // Step 2: Only if flagship failed after 3 retries, try backup model gemini-3.1-flash-lite-image
       if (!finalImageResult) {
         try {
-          console.warn(`[Modell-Fallback] Wechsle zu Backup-Modell gemini-3.1-flash-lite-image...`);
+          console.warn(`[Modell-Fallback] Flaggschiff nicht verfügbar. Wechsle zu Backup-Modell gemini-3.1-flash-lite-image...`);
           const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-lite-image', requestParts);
           lastFinishReason = finishReason;
           if (textResult) lastTextResult = textResult;
           if (imageResult) {
             finalImageResult = imageResult;
+            successfulModelName = 'gemini-3.1-flash-lite-image';
           }
         } catch (liteErr: any) {
           console.warn(`[gemini-3.1-flash-lite-image] Fallback fehlgeschlagen:`, liteErr?.message || liteErr);
@@ -245,7 +251,7 @@ ${photorealismDirective}`;
 
         const fallbackPrompt = `Erstelle ein professionelles, stilvolles Porträtfoto: ${cleanUserPrompt}. Natürliche Ausstrahlung, authentische Gesichtszüge, fotorealistische Qualität und stimmige Studiobeleuchtung.`;
 
-        for (const modelName of modelsToTry) {
+        for (const modelName of MODELS_TO_TRY) {
           try {
             const fallbackResponse = await ai.models.generateContent({
               model: modelName,
@@ -254,12 +260,14 @@ ${photorealismDirective}`;
               },
               config: {
                 safetySettings: SAFETY_SETTINGS,
+                ...(modelName === 'gemini-3.1-flash-image' ? { imageConfig: { imageSize: "2K" } } : {})
               },
             });
 
             const { imageResult } = extractFromResponse(fallbackResponse);
             if (imageResult) {
               finalImageResult = imageResult;
+              successfulModelName = modelName;
               break;
             }
           } catch (fbErr: any) {
@@ -279,7 +287,11 @@ ${photorealismDirective}`;
         throw new Error("Es konnte kein Bild generiert werden. Bitte versuche es mit einem leicht angepassten Prompt oder einem anderen Foto.");
       }
 
-      return res.json({ result: finalImageResult });
+      return res.json({
+        result: finalImageResult,
+        modelUsed: successfulModelName,
+        resolution: successfulModelName === 'gemini-3.1-flash-image' ? '2K' : 'Standard'
+      });
     } catch (err: any) {
       console.error("Fehler in /api/edit-image:", err);
       return res.status(500).json({ error: err.message || "Fehler bei der Bildgenerierung." });
