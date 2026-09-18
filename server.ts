@@ -211,7 +211,11 @@ STRIKTE REGELN (HÖCHSTE PRIORITÄT):
 - Die Person auf dem Referenzfoto ist eine reale menschliche Identität. Das Gesicht ist der unantastbare geometrische Anker: Augenform, Lidfalten, Irisreflexion, Blick, Augenbrauen, Nasenrücken, Lippenkontur, Wangenknochen und Kinnlinie müssen 1:1 originalgetreu erhalten bleiben.
 - Strengstes Verbot von Gesichts-Morphing, AI-Smoothing oder Neuzeichnung: Verändere die Knochenstruktur und Gesichtsgeometrie nicht.
 - Exakter Gesichtsausdruck: Die subtile, authentische Mimik unverändert beibehalten (kein künstliches Lächeln oder andere Emotionen hinzudichten).
-- Echte optische Hauttextur: Natürliche Poren, feine Mimiklinien und Hauttöne exakt beibehalten. Absolut kein Airbrush, keine Porzellanhaut, kein künstlicher Weichzeichner.
+- Schmuck & Merkmale: Sichtbarer Halsketten-Schmuck (Choker, Kreuz), Ohrringe und Tattoos müssen harmonisch und scharf beibehalten werden.
+- FLIEßENDE ANATOMISCHE HALS- & NACKEN-INTEGRATION (KEIN AUFGESETZTER KOPF):
+  * Der Übergang zwischen Unterkiefer, Kinnlinie, Hals, Nacken und Mantel-/Kleidungskragen muss organisch, anatomisch makellos und aus einem Guss sein.
+  * Absolutes Verbot von „aufgesetzten Köpfen“ (kein schwimmender Kopf, kein Schnittkanten-Collagen-Look, kein unnatürlich gedehnter Hals).
+  * Halssehnen, Halsmuskulatur und der Schattenwurf unter dem Kinn müssen sich nahtlos der Perspektive und Drehung des Körpers im Raum anpassen.
 - Die gewünschte Pose, Kleidung und Studio-Lichtstimmung nahtlos und anatomisch perfekt um diesen unveränderten Kopf aufbauen.`
         : "Halte die Person gut erkennbar.";
 
