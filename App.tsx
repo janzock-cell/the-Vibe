@@ -717,12 +717,13 @@ const App: React.FC = () => {
       const updated = [...prev];
       if (updated[index]) {
         updated[index] = { ...updated[index], role };
-        // Wenn es 2 Bilder gibt und eines auf 'portrait' gesetzt wird, das andere auf 'fullbody' setzen
-        if (updated.length === 2) {
+        // Wenn eine Rolle abgewählt wird (general), bleibt das andere Bild völlig unangetastet
+        // Nur wenn eine Rolle aktiv zugewiesen wird und die gleiche Rolle schon vergeben ist, weicht das andere Bild aus
+        if (updated.length === 2 && role !== 'general') {
           const otherIdx = index === 0 ? 1 : 0;
-          if (role === 'portrait') {
+          if (role === 'portrait' && updated[otherIdx].role === 'portrait') {
             updated[otherIdx] = { ...updated[otherIdx], role: 'fullbody' };
-          } else if (role === 'fullbody') {
+          } else if (role === 'fullbody' && updated[otherIdx].role === 'fullbody') {
             updated[otherIdx] = { ...updated[otherIdx], role: 'portrait' };
           }
         }
@@ -901,7 +902,10 @@ const App: React.FC = () => {
               // übergeben wir IMMER das Master-Porträt als Kopf-Referenz an Position 0!
               let inputPayload: File | string | ReferenceImageInput[];
               const isSecondaryImage = masterPortrait && masterPortrait !== image;
-              if (isSecondaryImage && (image.role === 'fullbody' || masterPortrait.role === 'portrait' || images.length >= 2)) {
+              // Nur wenn der Nutzer den Bildern explizit 'portrait' UND 'fullbody' Rollen zugewiesen hat,
+              // nutzen wir beim Zweitbild das Porträt als Kopf-Anker.
+              // Sind die Bilder neutral ('general') oder deaktiviert, bleibt jedes Bild zu 100% separat!
+              if (isSecondaryImage && masterPortrait.role === 'portrait' && image.role === 'fullbody') {
                 inputPayload = [
                   { fileOrUrl: masterPortrait.file || masterPortrait.url, role: 'portrait' },
                   { fileOrUrl: image.file || image.url, role: 'fullbody' }

@@ -126,10 +126,15 @@ export const handler: Handler = async (event) => {
     // 85mm f/1.4 Telephoto Portrait Lens Directive
     const photorealismDirective = "High-end portrait shot on 85mm f/1.4 portrait prime lens, natural telephoto facial compression (zero wide-angle barrel distortion), tack-sharp focus on the eyes, natural micro-pores, uncompressed medium format sensor resolution, cinematic physical lighting.";
 
-    const finalPrompt = `Professionelle Fotografie: ${prompt}.
-${multiReferenceDirective ? `${multiReferenceDirective}\n\n` : ''}${identityInstruction}
+    const finalPrompt = `DIRECTIVE 1: STRICT BIOMETRIC IDENTITY PRESERVATION & PHOTO-TO-PHOTO EDITING.
+${identityInstruction}
+${multiReferenceDirective ? `\n${multiReferenceDirective}\n` : ''}
+DIRECTIVE 2: OPTICAL CAPTURE PARAMETERS:
+${photorealismDirective}
 ${clothingInstruction}
-${photorealismDirective}`;
+
+DIRECTIVE 3: TARGET SCENE, ENVIRONMENT & ART DIRECTION:
+${prompt}`;
 
     const requestParts = [...imageParts, { text: finalPrompt }];
 

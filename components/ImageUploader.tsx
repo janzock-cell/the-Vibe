@@ -187,11 +187,11 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
                   <div className="flex gap-1 p-1 bg-black/40 border-t border-white/5">
                     <button
                       type="button"
-                      onClick={() => onImageRoleChange(index, 'portrait')}
-                      title="KI nutzt dieses Bild zu 100% für Kopf & Gesichtszüge"
+                      onClick={() => onImageRoleChange(index, currentRole === 'portrait' ? 'general' : 'portrait')}
+                      title={currentRole === 'portrait' ? "Rolle 'Kopf' deaktivieren (neutral)" : "KI nutzt dieses Bild zu 100% für Kopf & Gesichtszüge"}
                       className={`flex-1 py-1 rounded text-[8px] font-black uppercase tracking-tight transition-all border ${
                         currentRole === 'portrait'
-                          ? 'bg-indigo-600 text-white border-indigo-400 shadow'
+                          ? 'bg-indigo-600 text-white border-indigo-400 shadow ring-1 ring-white/30'
                           : isDarkMode ? 'bg-white/5 border-transparent text-gray-400 hover:bg-white/10' : 'bg-gray-100 border-transparent text-gray-600 hover:bg-gray-200'
                       }`}
                     >
@@ -199,11 +199,11 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onImageRoleChange(index, 'fullbody')}
-                      title="KI nutzt dieses Bild für Statur & Tattoos"
+                      onClick={() => onImageRoleChange(index, currentRole === 'fullbody' ? 'general' : 'fullbody')}
+                      title={currentRole === 'fullbody' ? "Rolle 'Körper' deaktivieren (neutral)" : "KI nutzt dieses Bild für Statur & Tattoos"}
                       className={`flex-1 py-1 rounded text-[8px] font-black uppercase tracking-tight transition-all border ${
                         currentRole === 'fullbody'
-                          ? 'bg-amber-600 text-white border-amber-400 shadow'
+                          ? 'bg-amber-600 text-white border-amber-400 shadow ring-1 ring-white/30'
                           : isDarkMode ? 'bg-white/5 border-transparent text-gray-400 hover:bg-white/10' : 'bg-gray-100 border-transparent text-gray-600 hover:bg-gray-200'
                       }`}
                     >
