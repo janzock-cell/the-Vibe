@@ -1,6 +1,5 @@
 // @ts-ignore
 import heic2any from "heic2any";
-import { enhanceFacialDynamicRange } from "./biometricPreprocess";
 
 const optimizeImage = async (file: File | string, maxWidth = 2048, maxHeight = 2048, quality = 0.98): Promise<{ data: string; mimeType: string }> => {
   try {
@@ -68,9 +67,6 @@ const optimizeImage = async (file: File | string, maxWidth = 2048, maxHeight = 2
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(imageBitmap, 0, 0, width, height);
     
-    // Biometrische Tonwert- & Dynamik-Optimierung vor der Inferenz
-    enhanceFacialDynamicRange(ctx, width, height);
-    
     imageBitmap.close();
     
     const dataUrl = canvas.toDataURL('image/jpeg', quality);
@@ -109,10 +105,6 @@ const optimizeImage = async (file: File | string, maxWidth = 2048, maxHeight = 2
           if (!ctx) throw new Error("Fallback Canvas Context Fail");
           
           ctx.drawImage(img, 0, 0, width, height);
-          
-          // Biometrische Tonwert- & Dynamik-Optimierung vor der Inferenz
-          enhanceFacialDynamicRange(ctx, width, height);
-          
           const dataUrl = canvas.toDataURL('image/jpeg', quality);
           
           if (isGeneratedUrl) URL.revokeObjectURL(url);

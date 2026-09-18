@@ -56,11 +56,11 @@ export const SceneConfigurationPanel: React.FC<SceneConfigurationPanelProps> = (
         <div className="flex items-center gap-2">
           <span className="text-base">🎬</span>
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest opacity-80 block">
-              Szenen-Konfiguration
+            <span className="text-[10px] font-black uppercase tracking-widest opacity-90 block text-amber-400">
+              Kamera-Ausschnitt & Format
             </span>
-            <span className="text-[8px] font-bold opacity-50 uppercase tracking-wider block">
-              Einstellungsgröße & Kamera-Ausschnitt
+            <span className="text-[8px] font-bold opacity-60 uppercase tracking-wider block">
+              Nahaufnahme (Porträt), Halbtotale oder Ganzkörper
             </span>
           </div>
         </div>

@@ -5,16 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build": "vite build",
+    "build:server": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
+    "@netlify/functions": "^6.0.0",
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "heic2any": "^0.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-easy-crop": "^5.0.7"
+    "react-easy-crop": "^5.0.7",
+    "sharp": "^0.35.4"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

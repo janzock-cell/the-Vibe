@@ -1,20 +1,37 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Der Vibe – AI Photo Studio
 
-# Run and deploy your AI Studio app
+> **Produktions-URL:** [https://the-vibe-studio.netlify.app](https://the-vibe-studio.netlify.app)  
+> **Netlify Admin:** [https://app.netlify.com/projects/the-vibe-studio](https://app.netlify.com/projects/the-vibe-studio)  
+> **Status:** Live & einsatzbereit
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/29964d68-925f-4339-9b56-ae290fe040c8
+## Übersicht
 
-## Run Locally
+„Der Vibe“ ist ein professionelles KI-Fotostudio für realistische Porträts, Identitätserhalt und kreative Szenen.
 
-**Prerequisites:**  Node.js
+### Features:
+- **59 kuratierte Presets:** Neu & Exklusiv, Glamour & Beauty, Business & Bewerbung, Urban & Editorial, Story & Realismus, Abenteuer & Episch, Surreal & Kunst.
+- **85mm f/1.4 Tele-Optik:** Verhindert Verzerrungen und garantiert authentische Gesichtszüge.
+- **Vorher-Nachher-Slider:** Interaktiver Vergleich direkt im Studio.
+- **Serverless Backend (Netlify Functions):**
+  - `/api/health`: Status- und Secret-Check.
+  - `/api/enhance-prompt`: Automatische Prompt-Veredelung mit Gemini 3.7 Flash.
+  - `/api/edit-image`: 2K-Multimodal-Pipeline mit Gemini 2.5/3.1.
+  - `/api/generate-video`: Cinematic Motion mit Google Veo 3.1.
 
+---
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Entwicklung
+
+### Lokal starten:
+```bash
+npm install
+npm run dev
+```
+
+### Bauen & Bereitstellen auf Netlify:
+```bash
+npm run build
+npx netlify deploy --build --prod
+```

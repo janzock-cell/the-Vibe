@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import ImageUploader from './components/ImageUploader';
+import ImageUploader, { ImageRole } from './components/ImageUploader';
 import ResultDisplay from './components/ResultDisplay';
 import Spinner from './components/Spinner';
 import ZoomModal from './components/ZoomModal';
@@ -10,12 +10,47 @@ import AdjustmentPanel, { Adjustments } from './components/AdjustmentPanel';
 import MakeupPanel, { MakeupState } from './components/MakeupPanel';
 import SceneConfigurationPanel, { FRAMING_OPTIONS } from './components/SceneConfigurationPanel';
 import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService'; // generateAnimatedVideo importiert
-import { buildBiometricDirectives } from './services/biometricPreprocess';
 import type { ReferenceImageInput } from './services/geminiService';
 import type { BatchResult, GenerationVersion, SceneFraming } from './types';
 
-const CREATIVE_CATEGORIES: Record<string, { name: string, prompt: string, icon: string }[]> = {
+const STUDIO_PRESETS: Record<string, { name: string, prompt: string, icon: string }[]> = {
     "Neu & Exklusiv": [
+        {
+          name: "Whisky (for Man)",
+          icon: "🥃",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
+IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
+Ultra-realistic photorealistic portrait strictly basedon the provided reference image. Use my uploadedface 1:1. Outfit: black silk button-down shirt, partiallyunbuttoned. Silver chainnecklace. Dark sunglasses. "Person of Original photo" sitting relaxed on a dark brown leather Chesterfield sofa. Glass of amber whiskeywith ice. Cigarette between lips, smoke rising.Dramatic moody lighting. Cinematic noir, deep deep shadows, warm to blacks. High-end DSLRquality, editorial noir portrait."Keep the uploaded face exactly"
+
+NEGATIVE PROMPT:
+smile, soft features, beauty filter, plastic skin, cartoon, CGI, distorted hands, extra fingers, face mismatch`
+        },
+        {
+          name: "Polizei-Station",
+          icon: "🚓",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth. Erstelle ein realistisches, hochdetailliertes Foto vom Inneren einer deutschen Polizeistation. In der Mitte steht "die Person auf dem Foto" mit exakt demselben Gesicht wie auf dem Referenzbild. Gesichtszüge, Hautfarbe und Identität dürfen nicht verändert werden. Die Person auf dem Foto trägt Metallhandschellen. Ein männlicher Deutscher Polizist in uniform mit Schnurrbart hält ihren Arm und führt sie ab. Im Hintergrund ist ein gut sichtbares blaues Schild mit der Aufschrift „Polizei Station–Paderborn“ . Hinter ihnen befindet sich ein Gittertor mit der Beschriftung „Säufer-Nutten-Diebe“, dazu Aktenstapel und weitere uniformierte Beamte. Authentische Neonbeleuchtung, dokumentarischer Kino-Stil, ultra-realistisch, 8K-Auflösung.`
+        },
+        {
+          name: "Smoker",
+          icon: "🚬",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
+Filmische fotografie der" Person auf dem Orginal beigefügten Foto", als Silhouette, sitzend auf einem abgenutzten Sofa und rauchend. Dichter, grünlich-gelber Rauch umhüllt Kopf und Gesicht. Er befindet sich in einem heruntergekommenen Zimmer, durch dessen schmutziges Fenster rechts helles Umgebungslicht fällt. Düstere, introspektive Atmosphäre, geringe Schärfentiefe, analoges Filmkorn.`
+        },
+        {
+          name: "Black & Red",
+          icon: "🔴",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth. Fotorealistisches High-Fashion-Editorial "der Person auf dem Foto" in schwarzem Oberteil und dunkler rechteckiger Sonnenbrille, die elegant vor einem schlichten tiefroten Hintergrund steht. Die Aufnahmen entstanden mit dramatischer Studiobeleuchtung aus verschiedenen Kamerawinkeln und erzeugen so eine anspruchsvolle Stimmung.`
+        },
+        {
+          name: "Lichtstreifen Porträt",
+          icon: "👁️",
+          prompt: `Unaufdringliches Studio-Porträt der "Person auf dem Foto", die in die Kamera blickt. Ihre Augen werden von einem schmalen, horizontalen Streifen warmen Lichts erhellt, während der Rest ihres Gesichts im Dunkeln verblasst. Dunkler, neutraler Hintergrund, kontrastreiches Hell-Dunkel-Licht. Scharfer Fokus auf die Augen, weiche Hautstruktur, intensiver Blick. Minimalistisches, psychologisches Porträt, filmische Spannung, Geheimnis und Zurückhaltung – moderne Kunstfotografie.`
+        },
+        {
+          name: "Nasse Haut & Sonnenbrille",
+          icon: "💧",
+          prompt: `Ultrarealistisches, filmisches Nahaufnahmeporträt "Die person auf dem orginalfoto" mit nasser Haut ."Bewahre die gesichts identität der peron auf dem orginalfoto"Er berührt sanft seine rechteckige Sonnenbrille, an der Wassertropfen plätschern. Dramatische, dezente Beleuchtung, tiefe Schatten betonen Feuchtigkeit und Hautstruktur. Ein schwarzer Rollkragenpullover verschmilzt mit dem dunklen, minimalistischen Hintergrund. Detailreiche Handgeste – definierte Knöchel, schlanke Finger, fein gezeichnete Sehnen, ein Ring mit schwarzem Stein. Gestochen scharfe Mikrodetails, geringe Schärfentiefe, 85 mm f/1.4, redaktionelle Modeästhetik, stimmungsvoller, kontrastreicher Realismus.`
+        },
         { 
           name: "Gartenschaukel & Rosen", 
           icon: "🌸", 
@@ -57,7 +92,59 @@ const CREATIVE_CATEGORIES: Record<string, { name: string, prompt: string, icon: 
           prompt: "Hyperrealistisches Porträt der Person aus dem Referenzbild, exakte Gesichtszüge, sitzend auf einer klassischen dunkelgrünen Parkbank aus Holz und Gusseisen. Sie trägt ein leichtes, fließendes Sommerkleid mit feiner Textur. Die Szenerie ist eingebettet in einen dichten Hain aus blühenden Kirschblütenbäumen (Sakura), einzelne Blütenblätter schweben sanft durch die Luft. Technische Spezifikationen: Aufnahme mit einer 50mm Festbrennweite, f/1.8 Blende für eine geringe Schärfentiefe und ein cremiges Hintergrund-Bokeh. Kinematische Beleuchtung während der Goldenen Stunde, weiches Gegenlicht, das die Konturen betont (Rim Lighting), und sanftes Streulicht, das durch die Blüten fällt (Komorebi-Effekt). Extrem detaillierte Hauttextur, sichtbare Poren, natürliche Reflexionen in den Augen, 8k-Auflösung, RAW-Photografie, photorealistisch, hochauflösendes Masterpiece." 
         }
     ],
+    "Glamour & Beauty": [
+        { name: "Glamour & Red Carpet", icon: "💎", prompt: "High-Glamour Magazin-Cover Ästhetik. Elegante Abendgarderobe, dezenter Schmuck, funkelnde Bokeh-Lichter im Hintergrund, luxuriöses Studio-Lighting, glänzendes Haar und perfekte Ausstrahlung." },
+        { name: "High-End Skin", icon: "✨", prompt: "High-End Beauty Fotografie. Perfekte Hautretusche unter Beibehaltung der natürlichen Hautstruktur (Poren sichtbar). Helles, cleanes Licht. Minimalistischer Hintergrund." },
+        { name: "Golden Hour Glow", icon: "🌅", prompt: "Porträt im warmen Licht der goldenen Stunde. Sonnenstrahlen, Lens Flares, warme Hauttöne, natürlicher und gesunder Look, draußen in der Natur." },
+        { name: "Schwarz-Weiß Studio", icon: "🎬", prompt: "Klassisches Schwarz-Weiß Porträt, hoher Kontrast, dramatische Beleuchtung (Rembrandt-Licht), zeitlos und elegant." },
+        {
+          name: "Lichtstreifen Porträt",
+          icon: "👁️",
+          prompt: `Unaufdringliches Studio-Porträt der "Person auf dem Foto", die in die Kamera blickt. Ihre Augen werden von einem schmalen, horizontalen Streifen warmen Lichts erhellt, während der Rest ihres Gesichts im Dunkeln verblasst. Dunkler, neutraler Hintergrund, kontrastreiches Hell-Dunkel-Licht. Scharfer Fokus auf die Augen, weiche Hautstruktur, intensiver Blick. Minimalistisches, psychologisches Porträt, filmische Spannung, Geheimnis und Zurückhaltung – moderne Kunstfotografie.`
+        },
+        {
+          name: "Nasse Haut & Sonnenbrille",
+          icon: "💧",
+          prompt: `Ultrarealistisches, filmisches Nahaufnahmeporträt "Die person auf dem orginalfoto" mit nasser Haut ."Bewahre die gesichts identität der peron auf dem orginalfoto"Er berührt sanft seine rechteckige Sonnenbrille, an der Wassertropfen plätschern. Dramatische, dezente Beleuchtung, tiefe Schatten betonen Feuchtigkeit und Hautstruktur. Ein schwarzer Rollkragenpullover verschmilzt mit dem dunklen, minimalistischen Hintergrund. Detailreiche Handgeste – definierte Knöchel, schlanke Finger, fein gezeichnete Sehnen, ein Ring mit schwarzem Stein. Gestochen scharfe Mikrodetails, geringe Schärfentiefe, 85 mm f/1.4, redaktionelle Modeästhetik, stimmungsvoller, kontrastreicher Realismus.`
+        }
+    ],
+    "Business & Bewerbung": [
+        { name: "Bewerbungsfoto", icon: "📄", prompt: "Professionelles Bewerbungsfoto im Fotostudio. Sympathisches Lächeln, eleganter dunkler Blazer / Sakko mit weißem Hemd/Bluse, neutraler grauer Studio-Hintergrund mit sanftem Lichtverlauf, gestochen scharfer Fokus auf die Augen." },
+        { name: "Business Executive", icon: "🏢", prompt: "Modernes Business-Porträt in einem verglasten Büro mit Blick auf die Skyline. Selbstbewusste Ausstrahlung, eleganter Business-Look, cinematische Schärfentiefe, natürliches Fensterlicht." },
+        { name: "LinkedIn Professional", icon: "💼", prompt: "Professionelles Business-Porträt in modernem Büro-Setting (unscharfer Hintergrund). Business-Casual Kleidung, weiches, schmeichelhaftes Licht, Fokus auf Kompetenz und Freundlichkeit." }
+    ],
+    "Urban & Editorial": [
+        { name: "Studio Barhocker", icon: "🪑", prompt: "Hyperrealistisches Porträt der Person auf dem Originalfoto, die in einem minimalistischen Studio auf einem hohen schwarzen Hocker sitzt. Kleidung: moderner dunkel-anthrazitblauer Anzug, dazu weiße Sneaker. Der neutrale Hintergrund lenkt den Fokus auf das Motiv. Hochdetaillierte Stofftexturen, realistische Beleuchtung, Qualität wie in einer Modezeitschrift." },
+        { name: "Urban Streetstyle", icon: "🏙️", prompt: "Stylisches Urban-Porträt in einer modernen europäischen Metropole. Lässige Streetwear-Jacke, unscharfe Stadtlichter, stylische Atmosphäre, natürlicher 35mm-Fotolook mit feiner Filmkörnung." },
+        {
+          name: "Black & Red",
+          icon: "🔴",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth. Fotorealistisches High-Fashion-Editorial "der Person auf dem Foto" in schwarzem Oberteil und dunkler rechteckiger Sonnenbrille, die elegant vor einem schlichten tiefroten Hintergrund steht. Die Aufnahmen entstanden mit dramatischer Studiobeleuchtung aus verschiedenen Kamerawinkeln und erzeugen so eine anspruchsvolle Stimmung.`
+        },
+        { name: "Studio Barock", icon: "🏛️", prompt: "Prunkvolles barockes Fotostudio mit schwerem samtrotem Vorhang, vergoldeten Bilderrahmen, antikem Mobiliar, warmem Kerzen- und Chiaroscuro-Licht, edlem Samt-Outfit und aristokratischer Eleganz." }
+    ],
     "Story & Realismus": [
+        {
+          name: "Whisky (for Man)",
+          icon: "🥃",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
+IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
+Ultra-realistic photorealistic portrait strictly basedon the provided reference image. Use my uploadedface 1:1. Outfit: black silk button-down shirt, partiallyunbuttoned. Silver chainnecklace. Dark sunglasses. "Person of Original photo" sitting relaxed on a dark brown leather Chesterfield sofa. Glass of amber whiskeywith ice. Cigarette between lips, smoke rising.Dramatic moody lighting. Cinematic noir, deep deep shadows, warm to blacks. High-end DSLRquality, editorial noir portrait."Keep the uploaded face exactly"
+
+NEGATIVE PROMPT:
+smile, soft features, beauty filter, plastic skin, cartoon, CGI, distorted hands, extra fingers, face mismatch`
+        },
+        {
+          name: "Polizei-Station",
+          icon: "🚓",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth. Erstelle ein realistisches, hochdetailliertes Foto vom Inneren einer deutschen Polizeistation. In der Mitte steht "die Person auf dem Foto" mit exakt demselben Gesicht wie auf dem Referenzbild. Gesichtszüge, Hautfarbe und Identität dürfen nicht verändert werden. Die Person auf dem Foto trägt Metallhandschellen. Ein männlicher Deutscher Polizist in uniform mit Schnurrbart hält ihren Arm und führt sie ab. Im Hintergrund ist ein gut sichtbares blaues Schild mit der Aufschrift „Polizei Station–Paderborn“ . Hinter ihnen befindet sich ein Gittertor mit der Beschriftung „Säufer-Nutten-Diebe“, dazu Aktenstapel und weitere uniformierte Beamte. Authentische Neonbeleuchtung, dokumentarischer Kino-Stil, ultra-realistisch, 8K-Auflösung.`
+        },
+        {
+          name: "Smoker",
+          icon: "🚬",
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
+Filmische fotografie der" Person auf dem Orginal beigefügten Foto", als Silhouette, sitzend auf einem abgenutzten Sofa und rauchend. Dichter, grünlich-gelber Rauch umhüllt Kopf und Gesicht. Er befindet sich in einem heruntergekommenen Zimmer, durch dessen schmutziges Fenster rechts helles Umgebungslicht fällt. Düstere, introspektive Atmosphäre, geringe Schärfentiefe, analoges Filmkorn.`
+        },
         { name: "Abend-Haltestelle", icon: "🚋", prompt: "Mann/Frau [auf dem Foto] in dunklem Rollkragenpullover und Lederstiefeln auf einer Bank an einer Straßenbahnhaltestelle. Blickt zur Seite, während sich eine Straßenbahn nähert. Sanftes Abendlicht, moderne Körnung." },
         { name: "Retro-90er Flair", icon: "📼", prompt: "Vintage 90er-Jahre Film-Bösewicht Aura. Schwarzer Hosenanzug. Hält kleinen Blumenstrauß, goldene Stunde, geheimnisvoll." },
         { name: "Dramatischer Regen", icon: "🌧️", prompt: "Frau [auf dem Foto] nachts im Regen unter einer leuchtenden Straßenlaterne. Langer schwarzer Trenchcoat, Haar leicht feucht." }
@@ -69,7 +156,20 @@ const CREATIVE_CATEGORIES: Record<string, { name: string, prompt: string, icon: 
     ],
     "Surreal & Kunst": [
         { name: "Studio Barock", icon: "👑", prompt: "Prunkvolles barockes Fotostudio mit schwerem samtrotem Vorhang, vergoldeten Bilderrahmen, antikem Mobiliar, warmem Kerzen- und Chiaroscuro-Licht, edlem Samt-Outfit und aristokratischer Eleganz." },
-        { name: "Im Fischglas", icon: "🐠", prompt: "Die Person [auf dem Foto] schwimmt in einem großen Glasaquarium auf einem antiken Holztisch. Badebekleidung, Lichtbrechungen." },
+        { 
+          name: "Im Fischglas", 
+          icon: "🛁", 
+          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
+IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
+Hyper-realistic cinematic shot in 4K,medium frame, taken with a 35mm lens,in the middle of a vast desert of rolling sand under a pale midday sun.
+A person (using the uploaded face as a reference)
+sitting in a vintage white claw-foot bathtubplaced directly on the sand.
+DO NOT CHANGE THE FACE
+Surreal detail: instead of water, the tubis filled to the brim with fine, dry white sand.
+The person DO NOT CHANGE THE FAC Eis slowly pouring sand
+over their head from a silver jug, the grains sparkling like diamonds in the
+sunlight."Keep the uploaded face exactly"` 
+        },
         { name: "Blumenhaar", icon: "🌸", prompt: "Das Haar verwandelt sich in ein prächtiges Bouquet aus Pfingstrosen und Rosen. Schmetterlinge ruhen auf den Blüten." }
     ]
 };
@@ -79,25 +179,6 @@ const MOTION_EFFECTS: Record<string, { name: string, prompt: string, icon: strin
     "panUp": { name: "Kamerafahrt nach oben (9:16)", icon: "⬆️", prompt: "Die Kamera fährt sanft nach oben und enthüllt die Umgebung.", aspectRatio: '9:16' },
     "rotate": { name: "Dramatische Rotation (16:9)", icon: "🌀", prompt: "Eine langsame, dramatische Rotation um das Hauptmotiv herum.", aspectRatio: '16:9' },
     "cinematicPush": { name: "Kino-Schub (16:9)", icon: "➡️", prompt: "Ein langsamer kinoreifer Schub nach vorne, wie eine Kamerabewegung.", aspectRatio: '16:9' },
-};
-
-const BEAUTY_STUDIO_PRESETS: Record<string, { name: string, prompt: string, icon: string }[]> = {
-    "Business & Bewerbung": [
-        { name: "Bewerbungsfoto", icon: "📄", prompt: "Professionelles Bewerbungsfoto im Fotostudio. Sympathisches Lächeln, eleganter dunkler Blazer / Sakko mit weißem Hemd/Bluse, neutraler grauer Studio-Hintergrund mit sanftem Lichtverlauf, gestochen scharfer Fokus auf die Augen." },
-        { name: "Business Executive", icon: "🏢", prompt: "Modernes Business-Porträt in einem verglasten Büro mit Blick auf die Skyline. Selbstbewusste Ausstrahlung, eleganter Business-Look, cinematische Schärfentiefe, natürliches Fensterlicht." },
-        { name: "LinkedIn Professional", icon: "💼", prompt: "Professionelles Business-Porträt in modernem Büro-Setting (unscharfer Hintergrund). Business-Casual Kleidung, weiches, schmeichelhaftes Licht, Fokus auf Kompetenz und Freundlichkeit." }
-    ],
-    "Glamour & Lifestyle": [
-        { name: "Glamour & Red Carpet", icon: "💎", prompt: "High-Glamour Magazin-Cover Ästhetik. Elegante Abendgarderobe, dezenter Schmuck, funkelnde Bokeh-Lichter im Hintergrund, luxuriöses Studio-Lighting, glänzendes Haar und perfekte Ausstrahlung." },
-        { name: "High-End Skin", icon: "✨", prompt: "High-End Beauty Fotografie. Perfekte Hautretusche unter Beibehaltung der natürlichen Hautstruktur (Poren sichtbar). Helles, cleanes Licht. Minimalistischer Hintergrund." },
-        { name: "Golden Hour Glow", icon: "🌅", prompt: "Porträt im warmen Licht der goldenen Stunde. Sonnenstrahlen, Lens Flares, warme Hauttöne, natürlicher und gesunder Look, draußen in der Natur." },
-        { name: "Schwarz-Weiß Studio", icon: "🎬", prompt: "Klassisches Schwarz-Weiß Porträt, hoher Kontrast, dramatische Beleuchtung (Rembrandt-Licht), zeitlos und elegant." }
-    ],
-    "Urban & Editorial": [
-        { name: "Studio Barhocker", icon: "🪑", prompt: "Hyperrealistisches Porträt der Person auf dem Originalfoto, die in einem minimalistischen Studio auf einem hohen schwarzen Hocker sitzt. Kleidung: moderner dunkel-anthrazitblauer Anzug, dazu weiße Sneaker. Der neutrale Hintergrund lenkt den Fokus auf das Motiv. Hochdetaillierte Stofftexturen, realistische Beleuchtung, Qualität wie in einer Modezeitschrift." },
-        { name: "Urban Streetstyle", icon: "🏙️", prompt: "Stylisches Urban-Porträt in einer modernen europäischen Metropole. Lässige Streetwear-Jacke, unscharfe Stadtlichter, stylische Atmosphäre, natürlicher 35mm-Fotolook mit feiner Filmkörnung." },
-        { name: "Studio Barock", icon: "🏛️", prompt: "Prunkvolles barockes Fotostudio mit schwerem samtrotem Vorhang, vergoldeten Bilderrahmen, antikem Mobiliar, warmem Kerzen- und Chiaroscuro-Licht, edlem Samt-Outfit und aristokratischer Eleganz." }
-    ]
 };
 
 const DEFAULT_ADJUSTMENTS: Adjustments = { brightness: 0, contrast: 0, saturation: 0, vibrance: 0, structure: 0, faceLight: 0, dodge: 0, burn: 0 };
@@ -137,7 +218,7 @@ const SURPRISE_PROMPTS: string[] = [
 
 const App: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-  const [appMode, setAppMode] = useState<'beauty' | 'creative'>('creative');
+  const [selectedCategory, setSelectedCategory] = useState<string>('Alle');
   const [images, setImages] = useState<{file: File | null; url: string; name: string; role?: 'portrait' | 'fullbody' | 'general'}[]>([]);
   const [prompt, setPrompt] = useState<string>('');
   
@@ -197,7 +278,7 @@ const App: React.FC = () => {
     setIsEnhancingPrompt(true);
     setEnhanceError(null);
     try {
-      const enhanced = await enhancePrompt(prompt, appMode);
+      const enhanced = await enhancePrompt(prompt, 'creative');
       if (enhanced) {
         setPrompt(enhanced);
         setMotionEffect(null);
@@ -215,29 +296,15 @@ const App: React.FC = () => {
   const [saveModalData, setSaveModalData] = useState<{ url: string; originalFileName: string; mimeType: string } | null>(null);
   const [imageToCrop, setImageToCrop] = useState<{ url: string; index: number; fileName: string } | null>(null);
 
-  // Effekt, der den Prompt basierend auf dem Motion-Effekt setzt oder löscht
-  useEffect(() => {
-    if (appMode === 'creative') {
-        if (motionEffect && MOTION_EFFECTS[motionEffect]) {
-            setPrompt(MOTION_EFFECTS[motionEffect].prompt);
-        } else if (!Object.values(CREATIVE_CATEGORIES).flat().some(p => p.prompt === prompt)) {
-            // Wenn kein Motion-Effekt aktiv und der aktuelle Prompt kein Preset ist, leeren
-            setPrompt('');
-        }
-    } else { // Im Beauty-Modus Motion-Effekt deaktivieren
-        setMotionEffect(null);
-    }
-  }, [motionEffect, appMode]);
-
   // Wenn ein Creative-Preset gewählt wird, Motion-Effekt aufheben
   const handleCreativePresetSelect = (selectedPrompt: string) => {
     setMotionEffect(null);
     setPrompt(selectedPrompt);
   };
 
-  // Wenn ein Motion-Effekt gewählt wird, Prompt aufheben
+  // Wenn ein Motion-Effekt gewählt wird, Prompt setzen
   const handleMotionEffectSelect = (effectKey: keyof typeof MOTION_EFFECTS) => {
-    setPrompt(MOTION_EFFECTS[effectKey].prompt); // Setze Prompt basierend auf Motion-Effekt
+    setPrompt(MOTION_EFFECTS[effectKey].prompt);
     setMotionEffect(effectKey);
   };
 
@@ -417,7 +484,7 @@ const App: React.FC = () => {
       ];
       setResults(resultsList);
 
-      const makeupDetails = appMode === 'beauty' ? Object.values(makeup).filter(Boolean).join(', ') : '';
+      const makeupDetails = Object.values(makeup).filter(Boolean).join(', ');
       const techDetails = [
         adjustments.brightness !== 0 ? `Helligkeit: ${adjustments.brightness > 0 ? '+' : ''}${adjustments.brightness}%` : null,
         adjustments.contrast !== 0 ? `Kontrast: ${adjustments.contrast > 0 ? '+' : ''}${adjustments.contrast}%` : null,
@@ -436,13 +503,6 @@ const App: React.FC = () => {
         }
       }
 
-      const bioDirectivesMulti = buildBiometricDirectives({
-        preserveTattoos: Boolean(bodyImg),
-        strictPores: true,
-        mouthState: 'NATURAL'
-      });
-      baseFinalPrompt += `\n${bioDirectivesMulti}`;
-
       // Bild 1: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Tattoos aus Referenz 2)
       setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper & Tattoos (${bodyImg.name})...`);
       try {
@@ -458,10 +518,7 @@ const App: React.FC = () => {
       }
 
       // Bild 2: Reines Master-Porträt direkt auf dem Porträt-Foto (die bewährte 90%+ Methode!)
-      // 2K-API-Schutzpause: Verhindert 429-Rate-Limits und den heimlichen Qualitätsabfall auf Lite
-      setProcessingStatus(`2K-Qualitätssicherung: Warte kurz auf API-Freigabe für Aufnahme 2...`);
-      await new Promise(r => setTimeout(r, 4000));
-      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue (~97%+)...`);
+      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue (~90%+)...`);
       try {
         const content2 = await editImage(portraitImg.file || portraitImg.url, baseFinalPrompt, { keepClothing, keepIdentity: faceSecurity });
         resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
@@ -489,7 +546,7 @@ const App: React.FC = () => {
       for (let i = 0; i < images.length; i++) {
         const image = images[i];
         try {
-            if (motionEffect && appMode === 'creative') {
+            if (motionEffect) {
               setProcessingStatus(`Generiere Video für Bild ${i + 1}/${images.length} (kann einige Minuten dauern)...`);
               const videoData = MOTION_EFFECTS[motionEffect];
               if (!videoData) throw new Error("Unbekannter Motion-Effekt.");
@@ -509,13 +566,13 @@ const App: React.FC = () => {
             } else {
               setProcessingStatus(`Bearbeite Bild ${i + 1}/${images.length}...`);
               
-              // Verhindere API-Burst-Throttling zwischen aufeinanderfolgenden Bildern (2K Quota-Schutz)
+              // Verhindere API-Burst-Throttling zwischen aufeinanderfolgenden Bildern
               if (i > 0) {
-                setProcessingStatus(`2K-Qualitätssicherung für Bild ${i + 1}/${images.length}...`);
-                await new Promise(r => setTimeout(r, 4000));
+                setProcessingStatus(`Qualitäts-Sicherung für Bild ${i + 1}/${images.length}...`);
+                await new Promise(r => setTimeout(r, 1600));
               }
 
-              const makeupDetails = appMode === 'beauty' ? Object.values(makeup).filter(Boolean).join(', ') : '';
+              const makeupDetails = Object.values(makeup).filter(Boolean).join(', ');
               const techDetails = [
                 adjustments.brightness !== 0 ? `Helligkeit: ${adjustments.brightness > 0 ? '+' : ''}${adjustments.brightness}%` : null,
                 adjustments.contrast !== 0 ? `Kontrast: ${adjustments.contrast > 0 ? '+' : ''}${adjustments.contrast}%` : null,
@@ -537,13 +594,6 @@ const App: React.FC = () => {
                   finalPrompt += `. ${activeOpt.keywords}`;
                 }
               }
-
-              const bioDirectivesBatch = buildBiometricDirectives({
-                preserveTattoos: images.length > 1,
-                strictPores: true,
-                mouthState: 'NATURAL'
-              });
-              finalPrompt += `\n${bioDirectivesBatch}`;
 
               // FORENSISCHE GESICHTS-KORREKTUR IM BATCH-MODUS:
               // Das 2. Ergebnis im Batch (z.B. Ganzkörperbild oder Zweitbild) verlor zuvor Gesichtsqualität,
@@ -686,30 +736,39 @@ const App: React.FC = () => {
   };
 
   const isDark = theme === 'dark';
-  const accentColor = appMode === 'beauty' ? 'text-indigo-400' : 'text-pink-500';
-  const activePresets = appMode === 'beauty' ? BEAUTY_STUDIO_PRESETS : CREATIVE_CATEGORIES;
+  const categories = ['Alle', ...Object.keys(STUDIO_PRESETS)];
+  const activePresets = selectedCategory === 'Alle' 
+    ? STUDIO_PRESETS 
+    : { [selectedCategory]: STUDIO_PRESETS[selectedCategory] || [] };
 
   return (
     <div className={`min-h-screen transition-colors duration-300 font-sans ${isDark ? 'bg-black text-white' : 'bg-gray-50 text-gray-900'}`}>
-      <div className="container mx-auto max-w-[1200px] p-4 sm:p-6 pb-24 relative z-10">
+      <div className="container mx-auto max-w-[1200px] p-3 sm:p-6 pb-24 relative z-10">
         
-        <header className="flex flex-col items-center mb-10 px-4">
-            <div className="flex items-center gap-4 mb-6">
-                <div className={`flex p-1 rounded-full border shadow-2xl ${isDark ? 'bg-gray-900/90 border-white/10' : 'bg-white/90 border-gray-200'}`}>
-                    <button onClick={() => setAppMode('creative')} className={`px-6 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-all ${appMode === 'creative' ? 'bg-gradient-to-r from-pink-600 to-purple-600 text-white' : 'text-gray-500'}`}>CREATIVE FX</button>
-                    <button onClick={() => setAppMode('beauty')} className={`px-6 py-1.5 rounded-full text-[10px] font-black tracking-widest transition-all ${appMode === 'beauty' ? 'bg-indigo-600 text-white' : 'text-gray-500'}`}>BEAUTY STUDIO</button>
-                </div>
-                <button onClick={() => setTheme(isDark ? 'light' : 'dark')} className="p-2.5 rounded-full border border-white/10 bg-gray-800 text-yellow-400 shadow-lg">
-                    {isDark ? "☀️" : "🌙"}
-                </button>
+        {/* Theme Toggle - sauber rechts oben ausgerichtet, damit die Mitte nicht verzerrt wird */}
+        <div className="flex justify-end mb-1">
+            <button 
+                onClick={() => setTheme(isDark ? 'light' : 'dark')} 
+                className={`p-2 rounded-full border shadow-md transition-all active:scale-95 ${isDark ? 'border-white/10 bg-gray-900/80 text-yellow-400 hover:bg-gray-800' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-100'}`}
+                title={isDark ? "Helles Design" : "Dunkles Design"}
+            >
+                {isDark ? "☀️" : "🌙"}
+            </button>
+        </div>
+
+        {/* Exakt bündiger, kompakter und moderner Header */}
+        <header className="flex flex-col items-center text-center mb-5 sm:mb-8 px-2">
+            <div className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full border shadow-sm backdrop-blur-md mb-2 ${isDark ? 'bg-gray-900/90 border-white/10' : 'bg-white/90 border-gray-200'}`}>
+                <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-pink-500 to-indigo-500 animate-pulse"></span>
+                <span className="text-[9px] font-black tracking-widest uppercase bg-gradient-to-r from-pink-500 via-purple-400 to-indigo-400 bg-clip-text text-transparent">CREATIVE FX & BEAUTY STUDIO</span>
             </div>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tighter uppercase mb-2">Der Vibe</h1>
-            <div className={`text-xl font-black tracking-[0.4em] uppercase mb-1 ${accentColor}`}>einfach anders...</div>
-            <div className={`text-[9px] font-bold opacity-40 tracking-[0.25em] uppercase ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Kreative Bildbearbeitung - Powered by M.J</div>
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight uppercase leading-tight mb-0.5">Der Vibe</h1>
+            <div className="text-xs sm:text-sm font-black tracking-[0.2em] sm:tracking-[0.25em] uppercase mb-1 bg-gradient-to-r from-pink-500 via-purple-400 to-indigo-400 bg-clip-text text-transparent whitespace-nowrap">einfach anders...</div>
+            <div className={`text-[8px] sm:text-[9px] font-bold opacity-40 tracking-wider uppercase max-w-xs sm:max-w-md ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Kreative Bildbearbeitung & Beauty Studio • Powered by M.J</div>
         </header>
 
-        <main className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-6">
+        <main className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <div className="md:col-span-5 lg:col-span-5 flex flex-col gap-6">
                 <section className={`p-6 rounded-2xl border shadow-xl ${isDark ? 'bg-gray-900/50 border-white/5' : 'bg-white border-gray-200'}`}>
                     <ImageUploader 
                         onImagesSelect={handleImagesSelect} 
@@ -810,56 +869,91 @@ const App: React.FC = () => {
                     <div className="flex flex-col gap-3">
                          <div className="flex items-center justify-between">
                             <label className={`text-[10px] font-black uppercase tracking-widest opacity-50`}>Style wählen</label>
-                            <span className="text-[9px] font-bold opacity-40 uppercase tracking-wider">{Object.values(activePresets).flat().length} Presets</span>
+                            <span className="text-[9px] font-bold opacity-40 uppercase tracking-wider">{Object.values(STUDIO_PRESETS).flat().length} Presets</span>
                          </div>
-                         <div className="flex flex-col gap-4 max-h-[340px] overflow-y-auto pr-1.5 custom-scrollbar">
-                            {Object.entries(activePresets).map(([category, items]) => (
-                                <div key={category}>
-                                    <h3 className={`text-[9px] font-bold uppercase mb-2 ml-1 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{category}</h3>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {items.map((item) => (
-                                            <button
-                                                key={item.name}
-                                                onClick={() => handleCreativePresetSelect(item.prompt)}
-                                                className={`p-3 rounded-xl border text-left transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-3
-                                                    ${prompt === item.prompt && !motionEffect // Nur aktiv, wenn der Prompt matcht und kein Motion-Effekt aktiv ist
-                                                        ? (appMode === 'beauty' ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300' : 'bg-pink-600/20 border-pink-500 text-pink-300') 
-                                                        : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:border-white/20' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')}
-                                                `}
-                                            >
-                                                <span className="text-xl">{item.icon}</span>
-                                                <span className="text-[10px] font-black uppercase leading-tight">{item.name}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            ))}
-                         </div>
-                    </div>
 
-                    {/* Motion Effects Section (only for Creative FX mode) */}
-                    {appMode === 'creative' && (
-                        <div className="flex flex-col gap-3">
-                            <label className={`text-[10px] font-black uppercase tracking-widest opacity-50 mt-4`}>Motion-Effekte (Video)</label>
-                            <div className="grid grid-cols-2 gap-2">
-                                {Object.entries(MOTION_EFFECTS).map(([key, item]) => (
+                          {/* Kategorie-Filterleiste */}
+                          <div className="flex gap-1.5 overflow-x-auto pb-2.5 pt-0.5 custom-scrollbar touch-pan-x">
+                             {categories.map((cat) => {
+                                 const isSelected = selectedCategory === cat;
+                                 return (
+                                     <button
+                                         key={cat}
+                                         type="button"
+                                         onClick={() => setSelectedCategory(cat)}
+                                         className={`px-3 py-1.5 rounded-full text-[10px] font-black tracking-wider uppercase whitespace-nowrap transition-all border shrink-0 ${
+                                             isSelected 
+                                                 ? 'bg-gradient-to-r from-pink-600 to-indigo-600 text-white border-transparent shadow-md scale-[1.02]' 
+                                                 : (isDark ? 'bg-gray-900/80 border-white/10 text-gray-400 hover:text-white hover:bg-gray-800' : 'bg-gray-100 border-gray-200 text-gray-600 hover:bg-gray-200')
+                                         }`}
+                                     >
+                                         {cat}
+                                     </button>
+                                 );
+                             })}
+                          </div>
+
+                          <div className="flex flex-col gap-4 max-h-[360px] overflow-y-auto pr-2 custom-scrollbar">
+                             {Object.entries(activePresets).map(([category, items]) => (
+                                 <div key={category}>
+                                     <h3 className={`text-[9px] font-bold uppercase mb-2 ml-1 ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>{category}</h3>
+                                     <div className="grid grid-cols-2 gap-2">
+                                         {items.map((item) => {
+                                             const isSelected = prompt === item.prompt && !motionEffect;
+                                             return (
+                                                 <button
+                                                     key={item.name}
+                                                     onClick={() => handleCreativePresetSelect(item.prompt)}
+                                                     className={`p-2.5 sm:p-3 rounded-xl border text-left transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-2.5
+                                                         ${isSelected 
+                                                             ? 'bg-gradient-to-r from-pink-600/20 to-indigo-600/20 border-indigo-400 text-white shadow-md ring-1 ring-indigo-500/50' 
+                                                             : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:border-white/20' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')}
+                                                     `}
+                                                 >
+                                                     <span className="text-lg sm:text-xl shrink-0">{item.icon}</span>
+                                                     <span className="text-[10px] font-black uppercase leading-tight break-words line-clamp-2">{item.name}</span>
+                                                 </button>
+                                             );
+                                         })}
+                                     </div>
+                                 </div>
+                             ))}
+                          </div>
+                     </div>
+
+                    {/* Motion Effects Section */}
+                    <div className="flex flex-col gap-2.5">
+                        <div className="flex items-center justify-between">
+                            <label className={`text-[10px] font-black uppercase tracking-widest opacity-50`}>Motion-Effekte (Video)</label>
+                            {motionEffect && (
+                                <button 
+                                    onClick={() => { setMotionEffect(null); setPrompt(''); }}
+                                    className="text-[9px] font-black uppercase tracking-wider text-pink-400 hover:text-pink-300"
+                                >
+                                    ✕ Effekt abwählen
+                                </button>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            {Object.entries(MOTION_EFFECTS).map(([key, item]) => {
+                                const isSelected = motionEffect === key;
+                                return (
                                     <button
                                         key={key}
                                         onClick={() => handleMotionEffectSelect(key as keyof typeof MOTION_EFFECTS)}
                                         className={`p-3 rounded-xl border text-left transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-3
-                                            ${motionEffect === key 
-                                                ? 'bg-purple-600/20 border-purple-500 text-purple-300' 
+                                            ${isSelected 
+                                                ? 'bg-purple-600/20 border-purple-400 text-purple-200 ring-1 ring-purple-500/50 shadow-md' 
                                                 : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:border-white/20' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')}
                                         `}
                                     >
                                         <span className="text-xl">{item.icon}</span>
                                         <span className="text-[10px] font-black uppercase leading-tight">{item.name}</span>
                                     </button>
-                                ))}
-                            </div>
+                                );
+                            })}
                         </div>
-                    )}
-
+                    </div>
 
                     <div className="flex flex-col gap-2.5">
                         <div className="flex items-center justify-between flex-wrap gap-2">
@@ -881,11 +975,7 @@ const App: React.FC = () => {
                                     type="button"
                                     onClick={handleEnhancePrompt}
                                     disabled={isEnhancingPrompt}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 disabled:opacity-50 ${
-                                        appMode === 'beauty'
-                                            ? 'bg-indigo-600/15 border-indigo-500/40 text-indigo-300 hover:bg-indigo-600/25 hover:border-indigo-400'
-                                            : 'bg-pink-600/15 border-pink-500/40 text-pink-300 hover:bg-pink-600/25 hover:border-pink-400'
-                                    }`}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-black uppercase tracking-wider transition-all shadow-sm active:scale-95 disabled:opacity-50 bg-indigo-600/15 border-indigo-500/40 text-indigo-300 hover:bg-indigo-600/25 hover:border-indigo-400"
                                     title={prompt.trim() ? "Verfeinert den aktuellen Prompt per KI um kreative Details" : "Generiert eine kreative Prompt-Idee per KI"}
                                 >
                                     {isEnhancingPrompt ? (
@@ -922,9 +1012,7 @@ const App: React.FC = () => {
                                             onClick={() => handleToggleMoodTag(tag.keyword)}
                                             className={`px-2.5 py-1 rounded-full text-[10px] font-bold transition-all border shadow-sm ${
                                                 isActive
-                                                    ? (appMode === 'beauty' 
-                                                        ? 'bg-indigo-600 text-white border-indigo-400 ring-2 ring-indigo-500/30' 
-                                                        : 'bg-pink-600 text-white border-pink-400 ring-2 ring-pink-500/30')
+                                                    ? 'bg-gradient-to-r from-pink-600 to-indigo-600 text-white border-transparent ring-2 ring-indigo-500/40'
                                                     : (isDark 
                                                         ? 'bg-gray-800/80 border-gray-700 text-gray-300 hover:bg-gray-700 hover:text-white' 
                                                         : 'bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200')
@@ -971,7 +1059,7 @@ const App: React.FC = () => {
                             {prompt.trim() && !showSaveFavoriteInput && (
                                 <button 
                                     onClick={() => setShowSaveFavoriteInput(true)}
-                                    className={`text-[9px] font-black uppercase tracking-wider hover:opacity-80 transition-all ${accentColor}`}
+                                    className="text-[9px] font-black uppercase tracking-wider hover:opacity-80 transition-all text-pink-400"
                                 >
                                     ⭐ Prompt speichern
                                 </button>
@@ -1013,7 +1101,7 @@ const App: React.FC = () => {
                                         }}
                                         className={`group px-2.5 py-1 rounded-lg border text-[10px] font-bold uppercase cursor-pointer transition-all flex items-center gap-2 hover:scale-[1.02] active:scale-95
                                             ${prompt === fav.prompt 
-                                                ? (appMode === 'beauty' ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300 font-extrabold' : 'bg-pink-600/20 border-pink-500 text-pink-300 font-extrabold') 
+                                                ? 'bg-gradient-to-r from-pink-600/20 to-indigo-600/20 border-indigo-400 text-white ring-1 ring-indigo-500/50 font-extrabold' 
                                                 : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:border-white/20' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')}
                                         `}
                                         title={fav.prompt}
@@ -1037,21 +1125,31 @@ const App: React.FC = () => {
                     
                     <div className={`pt-2 border-t ${isDark ? 'border-white/5' : 'border-gray-100'}`}>
                         <div className="flex gap-2 p-1 bg-black/20 rounded-xl mb-4">
-                            <button onClick={() => setActivePanel(activePanel === 'tech' ? null : 'tech')} className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${activePanel === 'tech' ? 'bg-white/10 text-white' : 'opacity-30 hover:opacity-50'}`}>TECHNIK</button>
-                            {appMode === 'beauty' && <button onClick={() => setActivePanel(activePanel === 'makeup' ? null : 'makeup')} className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${activePanel === 'makeup' ? 'bg-white/10 text-white' : 'opacity-30 hover:opacity-50'}`}>KOSMETIK</button>}
+                            <button onClick={() => setActivePanel(activePanel === 'tech' ? null : 'tech')} className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${activePanel === 'tech' ? 'bg-white/10 text-white shadow-sm' : 'opacity-40 hover:opacity-70'}`}>TECHNIK</button>
+                            <button onClick={() => setActivePanel(activePanel === 'makeup' ? null : 'makeup')} className={`flex-1 py-2 text-[10px] font-black rounded-lg transition-all ${activePanel === 'makeup' ? 'bg-white/10 text-white shadow-sm' : 'opacity-40 hover:opacity-70'}`}>KOSMETIK</button>
                         </div>
                         
                         {activePanel === 'tech' && <AdjustmentPanel values={adjustments} onChange={(k, v) => setAdjustments({...adjustments, [k]: v})} onReset={() => setAdjustments(DEFAULT_ADJUSTMENTS)} isDarkMode={isDark} />}
                         {activePanel === 'makeup' && <MakeupPanel values={makeup} onChange={(k, v) => setMakeup({...makeup, [k]: v})} onReset={() => setMakeup(DEFAULT_MAKEUP)} isDarkMode={isDark} />}
                     </div>
 
-                    <button onClick={handleSubmit} disabled={isLoading || images.length === 0 || !prompt} className={`w-full py-6 rounded-2xl font-black text-sm tracking-[0.8em] transition-all shadow-2xl active:scale-95 flex items-center justify-center gap-4 ${isDark ? 'bg-white text-black hover:bg-gray-100' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}>
+                    <button 
+                        onClick={handleSubmit} 
+                        disabled={isLoading || images.length === 0 || !prompt} 
+                        className={`w-full py-4 sm:py-5 px-4 rounded-2xl font-black text-xs sm:text-sm tracking-[0.2em] sm:tracking-[0.25em] uppercase transition-all shadow-2xl active:scale-95 flex items-center justify-center gap-3 whitespace-nowrap ${
+                            isLoading || images.length === 0 || !prompt
+                                ? (isDark ? 'bg-gray-800/80 text-gray-500 border border-white/5 cursor-not-allowed' : 'bg-gray-200 text-gray-400 cursor-not-allowed')
+                                : (isDark 
+                                    ? 'bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-600 text-white hover:from-pink-600 hover:via-purple-600 hover:to-indigo-700 shadow-lg shadow-purple-500/30 border border-white/20' 
+                                    : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-600/30')
+                        }`}
+                    >
                         {isLoading ? <><Spinner /> {processingStatus}</> : 'START PRODUCTION'}
                     </button>
                 </section>
             </div>
 
-            <div className="lg:col-span-7 flex flex-col min-h-screen">
+            <div className="md:col-span-7 lg:col-span-7 flex flex-col min-h-screen">
                 <div className={`flex-grow rounded-2xl p-6 border shadow-2xl flex flex-col min-h-[500px] ${isDark ? 'bg-gray-900/30 border-white/5' : 'bg-white border-gray-200'}`}>
                     <ResultDisplay 
                         results={results} 

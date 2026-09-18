@@ -7,10 +7,29 @@
     <title>Der Vibe - einfach anders...</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-      .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-      .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-      .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
-      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+      /* Deutlich sichtbare, moderne Scrollbalken für Desktop, Tablet & Mobile */
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 9999px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.35);
+        border-radius: 9999px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(236, 72, 153, 0.7);
+      }
+      /* Standard CSS Scrollbars für moderne Browser (Firefox, Chrome 121+) */
+      @supports (scrollbar-width: thin) {
+        .custom-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.08);
+        }
+      }
       body { overflow-x: hidden; }
     </style>
   <script type="importmap">
