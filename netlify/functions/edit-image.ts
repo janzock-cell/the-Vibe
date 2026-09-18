@@ -85,10 +85,13 @@ export const handler: Handler = async (event) => {
       });
 
       if (sortedImages.length > 1) {
-        multiReferenceDirective = `Referenz-Instruktionen für diese reale Person:
-- Bild 1 ist das Porträt (Kopf & Gesicht): Die unverfälschte Gesichtsidentität, Knochenstruktur, Augen, Nase, Lippen, der reale Gesichtsausdruck (kein künstliches Lächeln hinzufügen, Mimik unverändert beibehalten) und die echte Hautstruktur mit Poren MÜSSEN zu 100% aus Bild 1 stammen. Niemals das Gesicht neu malen oder verfremden.
-- Bild 2 ist die Körper- und Statur-Referenz: Übernimm die Statur, den realen Körperbau sowie alle sichtbaren Tätowierungen (Tattoos) an Armen, Beinen, Händen und Körper detailgetreu aus Bild 2.
-- Gesamtergebnis: Ein einzelnes, stimmiges, hochauflösendes Foto in professioneller Studio-Qualität (keine Collage, kein künstlicher Look).`;
+        multiReferenceDirective = `STRIKTE BIOMETRISCHE MULTI-REFERENZ-FUSION FÜR DIESE REALE PERSON:
+- BILD 1 IST DER UNANTASTBARE BIOMETRISCHE ANKER (KOPF, GESICHT & BIOLOGISCHE IDENTITÄT):
+  * Das biologische Geschlecht (Frau/Mann), die unverfälschte Gesichtsidentität, Knochenstruktur, Augen, Nase, Lippenform, Frisur, Haarfarbe und der reale Gesichtsausdruck (kein künstliches Lächeln hinzufügen, Mimik unverändert) MÜSSEN zu 100% aus Bild 1 stammen.
+  * Strikte Geschlechts- und Identitäts-Konstante: Das Geschlecht und die weiblichen/männlichen Gesichtszüge aus Bild 1 dürfen unter keinen Umständen durch Kleidung, Pose oder Körperbau aus Bild 2 verändert oder maskulinisiert/feminisiert werden. Niemals das Gesicht neu malen oder verfremden.
+- BILD 2 IST DIE KÖRPER- UND STATUR-REFERENZ:
+  * Übernimm ausschließlich die Körperstatur, Haltung sowie alle sichtbaren Tätowierungen (Tattoos) an Armen, Beinen, Händen und Körper detailgetreu aus Bild 2.
+- GESAMTERGEBNIS: Ein einzelnes, anatomisch perfekt verschmolzenes, hochauflösendes Foto in professioneller Studio-Qualität (keine Collage, kein künstlicher Look).`;
       }
     } else if (image) {
       const cleanBase64 = image.includes(",") ? image.split(",")[1] : image;
