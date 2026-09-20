@@ -32,15 +32,25 @@ function getAiClient(): GoogleGenAI {
 }
 
 export const handler: Handler = async (event) => {
+  const CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  };
+
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers: CORS_HEADERS, body: "" };
+  }
+
   if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
+    return { statusCode: 405, headers: CORS_HEADERS, body: "Method Not Allowed" };
   }
 
   try {
     const { image, mimeType = "image/jpeg", prompt, resolution = "720p", aspectRatio = "16:9", motionEffect } = JSON.parse(event.body || "{}");
 
     if (!image) {
-      return { statusCode: 400, body: JSON.stringify({ error: "Kein Bild übergeben." }) };
+      return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: "Kein Bild übergeben." }) };
     }
 
     const ai = getAiClient();
@@ -88,14 +98,14 @@ export const handler: Handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       body: JSON.stringify({ result: videoBase64 }),
     };
   } catch (err: any) {
     console.error("Fehler in generate-video:", err);
     return {
       statusCode: 500,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       body: JSON.stringify({ error: err.message || "Fehler bei der Videogenerierung." }),
     };
   }

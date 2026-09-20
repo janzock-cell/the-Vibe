@@ -134,11 +134,19 @@ const getBase64ImageFromUrl = async (imageUrl: string): Promise<{ data: string; 
   return { data, mimeType };
 };
 
+const isLocalDev = typeof window !== 'undefined' && 
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && 
+  (window.location.port === '3000' || window.location.port === '5173');
+
+const isNetlify = typeof window !== 'undefined' && window.location.hostname.includes('netlify.app');
+
+export const API_BASE = (isLocalDev || isNetlify) ? '' : 'https://the-vibe-studio.netlify.app';
+
 export const enhancePrompt = async (
   prompt: string,
   mode: 'creative' | 'beauty' = 'creative'
 ): Promise<string> => {
-  const response = await fetch('/api/enhance-prompt', {
+  const response = await fetch(`${API_BASE}/api/enhance-prompt`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -180,7 +188,7 @@ export const editImage = async (
       })
     );
 
-    const response = await fetch('/api/edit-image', {
+    const response = await fetch(`${API_BASE}/api/edit-image`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -202,7 +210,7 @@ export const editImage = async (
     // Maximale Detailtreue (2048x2048, 0.98) für unverfälschte Gesichts-Mikrotextur
     const { data, mimeType } = await optimizeImage(imageInput, 2048, 2048, 0.98);
 
-    const response = await fetch('/api/edit-image', {
+    const response = await fetch(`${API_BASE}/api/edit-image`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -235,7 +243,7 @@ export const generateAnimatedVideo = async (
     typeof imageInput === 'string' ? imageInput : URL.createObjectURL(imageInput)
   );
 
-  const response = await fetch('/api/generate-video', {
+  const response = await fetch(`${API_BASE}/api/generate-video`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

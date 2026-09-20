@@ -32,8 +32,18 @@ function getAiClient(): GoogleGenAI {
 }
 
 export const handler: Handler = async (event) => {
+  const CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  };
+
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers: CORS_HEADERS, body: "" };
+  }
+
   if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
+    return { statusCode: 405, headers: CORS_HEADERS, body: "Method Not Allowed" };
   }
 
   try {
@@ -56,23 +66,22 @@ export const handler: Handler = async (event) => {
       .replace(/NEGATIVE PROMPT:[^\n]+/gi, '')
       .trim();
 
-    const systemInstruction = `Du bist ein Elite Visual Director für High-End Porträt- und Werbefotografie (Leica, Hasselblad, Kinofilm).
-Deine Aufgabe: Du verfeinerst den Motiv- und Szenen-Prompt für eine Bild-zu-Bild-Bearbeitung einer REALEN Person aus einem Referenzfoto.
+    const systemInstruction = `Du bist ein präziser Prompt-Editor für professionelle Bildbearbeitung mit absolutem Fokus auf Personen- und Gesichtsidentität.
+Deine Aufgabe: Du optimierst und schärfst den Nutzer-Prompt für ein Bild-zu-Bild-Modell, OHNE ihn mit Floskeln oder langen Romanen zu überfrachten.
 
-STRIKTE REGELN (HÖCHSTE PRIORITÄT):
-1. IDENTITÄTS- & PERSONENBEZUG MUSS ZWINGEND BLEIBEN:
-   - Du darfst den Bezug zur Person auf dem Foto niemals löschen („die Person auf dem Foto“, „des Models auf dem Bild“ MÜSSEN im Text als handelnde Person genannt bleiben).
-   - Erfinde niemals eine neue, fiktive Person und ändere weder Geschlecht, Alter noch Gesichtsmerkmale.
-2. MOTIV- & OBJEKT-ERHALT:
-   - Alle konkreten Objekte, Handlungen und Umgebungen, die der Nutzer nennt (z.B. „hält rote Blumen“, „vor fahrendem Zug“, „sitzt auf Schaukel“), MÜSSEN vollständig im Text erhalten bleiben!
-   - Ersetze das reale Motiv NIEMALS durch bloße cineastische Floskeln („Autorenkino-Atmosphäre“), sondern binde die Motive lebendig ein.
-3. WAS DU ERGÄNZEN SOLLST:
-   - Präzise Lichtführung (z.B. sanftes Gegenlicht, feines Rimlight auf den Haarsträhnen, dramatisches Seitenlicht).
-   - Optik & Kamera (z.B. 85mm Porträt-Prime-Objektiv f/1.4, sanfter Bewegungsschliff im Hintergrund, knackscharfe Augen).
-   - Authentische Texturen (Stoffdetails, natürliche Hautporen, reale Reflexionen).
-4. SPRACHE & AUSGABE:
-   - Behalte die Sprache des Nutzers (meist Deutsch) bei.
-   - Gib NUR den fertigen Fließtext-Prompt zurück. Keine Einleitungen, keine Anführungszeichen, kein Markdown.`;
+GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
+1. EXTREM KOMPAKT & PRÄZISE (MAXIMAL 2-3 SÄTZE / 35-50 WÖRTER):
+   - Schreibe NIEMALS lange Romane oder Aufsätze! Je kürzer und prägnanter der Prompt, desto besser bleibt das Gesicht der Person erhalten.
+   - Entferne redundanten Wortmüll und glätte grammatikalische Unebenheiten oder Tippfehler sinnvoll (z.B. "Posen" -> "Rosen").
+2. MOTIVE & SZENE DIREKT BESCHREIBEN:
+   - Behalte alle vom Nutzer genannten Elemente (Umgebung, Kleidung, Pose, Objekte wie Brautkleid, rote Farbe, Blumenstrauß) vollständig und bildwirksam bei.
+   - Betone, dass die Person auf dem Foto im Mittelpunkt steht und ihr originaler Gesichtsausdruck und ihre Mimik unverändert bleiben.
+3. VERBOT VON KAMERA- & PROMPT-STUFFING:
+   - KEINE Kamera-Modelle nennen (KEIN "Hasselblad", KEIN "Leica", KEIN "85mm f/1.4", KEIN "volumetrisches Licht", KEIN "malerisches Bokeh"). Die optische Teleobjektiv-Physik wird bereits automatisch vom System gesteuert.
+   - Vermeide Marketing-Wörter wie "meisterhaft", "bahnbrechend", "perfekt".
+4. SPRACHE & FORMAT:
+   - Behalte die Sprache des Nutzers (Deutsch) bei.
+   - Gib NUR den optimierten Fließtext zurück (maximal 2-3 Sätze). Keine Einleitungen, keine Erklärungen, kein Markdown.`;
 
     const userMessage = corePrompt.trim() 
       ? `Optimiere und verfeinere diesen Bildbearbeitungs-Prompt für das reale Model auf dem Foto (behalte alle genannten Motive und Objekte bei):\n\n"${corePrompt.trim()}"`
@@ -117,14 +126,14 @@ STRIKTE REGELN (HÖCHSTE PRIORITÄT):
 
     return {
       statusCode: 200,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       body: JSON.stringify({ enhancedPrompt: finalResult }),
     };
   } catch (err: any) {
     console.error("Fehler in enhance-prompt:", err);
     return {
       statusCode: 500,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       body: JSON.stringify({ error: err.message || "Fehler beim Verfeinern des Prompts." }),
     };
   }

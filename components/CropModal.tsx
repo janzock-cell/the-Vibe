@@ -118,14 +118,14 @@ const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave 
           </div>
 
           {/* Cropper Area */}
-          <div className="relative w-full h-[40vh] min-h-[220px] max-h-[380px] bg-black/90 rounded-xl overflow-hidden border border-gray-800">
+          <div className="relative w-full h-[32vh] sm:h-[38vh] min-h-[180px] max-h-[340px] bg-black/90 rounded-xl overflow-hidden border border-gray-800">
             <Cropper 
               image={imageToCrop.url} 
               crop={crop} 
               zoom={zoom} 
               aspect={aspect}
-              minZoom={0.5}
-              maxZoom={4}
+              minZoom={1}
+              maxZoom={3}
               zoomWithScroll={true}
               showGrid={true}
               onCropChange={setCrop} 
@@ -133,31 +133,49 @@ const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave 
               onCropComplete={onCropComplete} 
             />
           </div>
+        </div>
 
-          {/* Controls: Zoom & Hint */}
-          <div className="space-y-1.5 pb-1">
-            <div className="flex items-center justify-between text-xs text-gray-400">
-              <span className="font-bold text-[11px] sm:text-xs">Zoom (auch mit Mausrad / Pinch)</span>
-              <div className="flex items-center gap-2">
-                <button 
-                  type="button" 
-                  onClick={() => setZoom(1)} 
-                  className="text-[10px] px-2 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700"
-                >
-                  100% Reset
-                </button>
-                <span className="text-amber-400 font-bold min-w-[40px] text-right">{Math.round(zoom * 100)}%</span>
-              </div>
+        {/* Fester Zoom-Balken (100% - 300%) - IMMER SICHTBAR, KANN NICHT WEGGESCROLLT WERDEN */}
+        <div className="px-4 py-2.5 sm:px-6 border-t border-gray-800 bg-gray-900/90 shrink-0 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2">
+              <span className="font-black text-[11px] sm:text-xs text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
+                <span>🔍</span> Zoom-Balken:
+              </span>
+              <span className="text-amber-400 font-black text-xs px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">
+                {Math.round(zoom * 100)}%
+              </span>
             </div>
+            {/* Schnellauswahl 100% / 150% / 200% / 300% */}
+            <div className="flex items-center gap-1">
+              {[1, 1.5, 2, 3].map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setZoom(val)}
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all border ${
+                    Math.abs(zoom - val) < 0.05
+                      ? 'bg-amber-500 text-black border-amber-400 font-black'
+                      : 'bg-gray-800 hover:bg-gray-700 text-gray-300 border-gray-700'
+                  }`}
+                >
+                  {val * 100}%
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-bold text-gray-400">100%</span>
             <input 
               type="range" 
-              min={0.5} 
+              min={1} 
               max={3} 
               step={0.05} 
               value={zoom} 
               onChange={(e) => setZoom(Number(e.target.value))} 
-              className="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-amber-500" 
+              className="flex-1 h-2.5 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400 transition-all" 
             />
+            <span className="text-[10px] font-bold text-gray-400">300%</span>
           </div>
         </div>
 

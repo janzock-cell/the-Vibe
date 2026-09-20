@@ -9,6 +9,7 @@ import CropModal from './components/CropModal';
 import AdjustmentPanel, { Adjustments } from './components/AdjustmentPanel';
 import MakeupPanel, { MakeupState } from './components/MakeupPanel';
 import SceneConfigurationPanel, { FRAMING_OPTIONS } from './components/SceneConfigurationPanel';
+import OnboardingTour from './components/OnboardingTour';
 import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService'; // generateAnimatedVideo importiert
 import type { ReferenceImageInput } from './services/geminiService';
 import type { BatchResult, GenerationVersion, SceneFraming } from './types';
@@ -24,21 +25,14 @@ Ultra-realistic cinematic fashion editorial photo recreating the exact compositi
 NEGATIVE PROMPT: distorted face, different clothing, different car design, missing carpet texture, extra accessories, cartoon style, illustration, low realism, blur, noise, artifacts, incorrect anatomy, extra limbs, deformed hands, unrealistic lighting`
         },
         {
-          name: "Gigantin über Wolkenkratzern",
-          icon: "🏙️",
+          name: "Auto voller Blumen (Lofi)",
+          icon: "💐",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-A high-fashion cinematic surreal editorial set in a dense urban cityscape, featuring the person from the reference photo as a colossal giant towering over skyscrapers and stepping across building rooftops like a high-fashion runway. Extreme architectural scale, unapologetic power. One sharp heel presses into a high-rise rooftop as they stride forward. Wearing an ultra-dramatic sculptural couture outfit with sharp angles and luxury materials. Fierce theatrical pose with chin raised, arm lifted. Shot from an extreme ground-level low angle looking straight up to amplify drama and monumental dominance. Cinematic golden daylight, sharp glass reflections, strong shadows, glossy highlights, hyper-sharp architectural and fabric detail. Fashion-meets-surrealism with iconic, powerful, glamorous va-va-voom energy built for high-impact social visuals.
-NEGATIVE PROMPT: cartoon, 3D render, miniature effect, blurred face, distorted anatomy, extra legs, smile, plastic skin`
+Die Person auf dem Originalfoto mit weiß getönten Haaren, sitzend in einem Auto das über und über mit bunten frischen Blumen und Ranken gefüllt ist, Kunst von Rinko Kawauchi, im Stil der naturalistischen Posen, Ferien-Daddycore, jugendliche Energie, eine coole Expression, Körperverlängerungen, Blumen am Himmel, analoger Film, Super Detail, Verträumte Lofifotografie, bunt, mit Blumen und Weinstücken bedeckt, Innenansicht, gedreht auf Fujifilm XT4 --q 2 --v 5 --ar 3:4
+NEGATIVE PROMPT: smile, modern plain car, plastic flowers, cartoon, CGI, distorted anatomy, blurry face, face mismatch`
         },
-        {
-          name: "Uhrwerk-Dispersion",
-          icon: "⚙️",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Edit this image to show the person from the uploaded photo walking forward on a rain-slicked urban street, positioned in the center-lower third of the frame, captured in a dramatic three-quarter view. Wearing a sophisticated charcoal gray trench coat over a black turtleneck and dark fitted trousers, with polished black leather boots. Hand is raised near the chest in a contemplative gesture, checking a wristwatch. The left side of the body is dramatically disintegrating into an explosive dispersion effect—swirling smoke tendrils, ornate clockwork gears, shattered clock fragments, scattered papers, and metallic particles erupting outward in shades of silver, gray, and slate blue. The background features a misty urban canyon with towering buildings fading into a moody, overcast sky. Cinematic depth of field with warm bokeh lights in the distance. Moody blue-gray color grading with high contrast. Photorealistic digital art style with surreal disintegration effects. 8K quality, dramatic lighting from above creating subtle highlights on the coat.
-NEGATIVE PROMPT: distorted face, altered identity, cartoon, blur, oversaturated, deformed hands, extra fingers`
-        },
+
         {
           name: "Wüsten-Badewanne & Sandregen",
           icon: "🛁",
@@ -122,12 +116,12 @@ Fotorealistisches High-Fashion-Editorial der Person auf dem Foto in einem elegan
 NEGATIVE PROMPT: smile, teeth, faded colors, casual clothing, messy background, cartoon, 3D render`
         },
         {
-          name: "Marmorbüsten Museum",
-          icon: "🏛️",
+          name: "Schatten & Minimalismus Sony A7III",
+          icon: "📐",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Editorial fine-art portrait of the person from the uploaded photo centered tightly among antique classical white marble bust sculptures. Calm, neutral expression, soft natural skin texture, muted warm color palette. Delicate vintage blouse/shirt with tied collar. The sculpted marble heads tightly frame the subject's face, creating a serene, timeless museum atelier atmosphere. Creamy soft daylight pouring through tall atelier windows, shallow depth of field, elegant fine-art composition, dreamy minimal aesthetic, cinematic softness, 50mm f/1.8.
-NEGATIVE PROMPT: modern clutter, smile, harsh flash, plastic marble, cartoon, distorted faces`
+high-resolution photograph, woman, Die Person auf dem Originalfoto, stunning use of shadows, in the syle of crisp lines and forms, sharp facial features preserved 1:1, UHD, shot on a Sony A7III --ar 1:2 --style raw --stylize 250
+NEGATIVE PROMPT: smile, soft features, beauty filter, plastic skin, cartoon, CGI, distorted hands, extra fingers, face mismatch`
         },
         {
           name: "Orange Rimlight & Frames",
@@ -146,20 +140,20 @@ Ultra-realistic dark avant-garde horror couture fashion editorial featuring the 
 NEGATIVE PROMPT: cheap halloween costume, zombie, gore, smile, cartoon, CGI, deformed face`
         },
         {
-          name: "Sturmhaube & Winterwald",
-          icon: "❄️",
+          name: "Vintage Nonne & Apfel Editorial",
+          icon: "🍎",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-High-Fashion Porträt der Person aus dem Referenzbild in einer engen schwarzen Strick-Sturmhaube (Balaclava). Nur die ausdrucksstarken, scharf fokussierten Augen und die Lippen sind sichtbar. Eine Hand stützt sanft die Wange, mit eleganter weißer French Manicure und dezentem Silberring. Schwarzer Rollkragenpullover mit fühlbarer Garntextur. Im Hintergrund ein dunkler, verschneiter Winterwald bei Nacht. Harter, direkter On-Camera-Blitz erzeugt gestochen scharfe Kontraste auf der Strickstruktur und den Augen, zeitgenössische Editorial-Ästhetik, 8K.
-NEGATIVE PROMPT: ski helmet, ski goggles, smile, blurry eyes, deformed hand, extra fingers, cartoon`
+Close-up studio portrait, the theme is vintage retro editorial, of the person from the uploaded photo as a beautiful nun holding an apple, preparing to eat it, she sits on a white couch in front of a black backdrop and poses for a vintage advertisement about shifting perceptions, editorial, gritty, powerful pose, she bends and poses in a realistic but high-fashion way, high-fashion, in the style of a Vogue fashion magazine cover that showcases strong female energy
+NEGATIVE PROMPT: smile, teeth, cartoon, 3D render, distorted fingers, extra limbs, blurry face, face mismatch`
         },
         {
-          name: "Y2K Rippstrick & Sonnenbrille",
-          icon: "⚡",
+          name: "Hot Pink Silhouette & Kontrast",
+          icon: "💖",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Editorial-Porträt der Person im Y2K-Stil der frühen 2000er Jahre. Eng anliegendes weißes Rippstrick-Tanktop, dunkle Cargo-Denim, weiße sportliche Sonnenbrille mit dunklen Gläsern und kleine silberne Creolen. Minimalistisches Styling mit klar definierten Gesichtskonturen, Kopf leicht nach unten geneigt, cooler und distanzierter Blick. Monochromatische kühle blaue Studio-Farbgebung mit neonblauem Schimmer entlang der Wangenknochen und Brillenränder. Starkes analoges Filmkorn, gescannte Magazin-Textur, RAW 35mm Optik.
-NEGATIVE PROMPT: warm yellow tones, smile, modern casual wear, blurry face, cartoon, CGI`
+photography, portrait of contrast, profile silhouette of a woman, Die Person auf dem Originalfoto mit exakter Beibehaltung der Gesichtssilhouette und Knochenstruktur, vibrant hot pink backdrop, visualize using a camera setup that mimics a large aperture, focusing solely on the silhouette's edge, while a low ISO maintains the richness of color without grain, photorealistic, UHD --ar 9:16 --chaos 1.7 --style raw
+NEGATIVE PROMPT: smile, teeth, blurry profile, altered facial features, washed out pink, cartoon, 3D render, face mismatch`
         },
         {
           name: "Studio Barhocker & Anzug",
@@ -252,12 +246,12 @@ Erstelle ein realistisches, hochdetailliertes Foto vom Inneren einer deutschen P
 NEGATIVE PROMPT: smile, American police, cartoon, 3D render, blurred face, distorted hands`
         },
         {
-          name: "Direct Flash & Zigarette",
-          icon: "📸",
+          name: "Central Park 90s Bank",
+          icon: "🍂",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Warm, intimate raw indoor portrait showing a close-up of the person from the original photo sitting relaxed in front of a textured beige wall. Leaning slightly forward in a relaxed posture, holding a cigarette between fingers, creating a casual, authentic atmosphere. Wearing a simple understated textured grey T-shirt with dark trim. Direct, harsh on-camera flash casting crisp defined shadows against the wall, giving a spontaneous 90s documentary snapshot feel. Slightly desaturated warm tones, fine analog film grain, 50mm lens.
-NEGATIVE PROMPT: soft studio lighting, smile, modern digital look, cartoon, plastic skin`
+Im New York der 1990er Jahre sitzt Die Person auf dem Originalfoto auf einer Bank im Central Park, bekleidet mit einem beigen Strickoberteil und einer Hose; eine Take-away-Box liegt auf ihrem Schoß, während sie in der einen Hand ein Sandwich hält und mit der anderen in Unterlagen blättert. Hinter ihr verschwimmen die herbstlich goldenen Bäume und vorbeilaufende Jogger zu weichen Konturen, während das seitliche Nachmittagslicht durch das Laub fällt und ein Muster aus Lichtflecken und Schatten erzeugt.
+NEGATIVE PROMPT: smile, modern smartphones, distorted hands, extra fingers, cartoon, 3D render, face mismatch`
         }
     ],
     "Urban & Streetstyle": [
@@ -266,8 +260,8 @@ NEGATIVE PROMPT: soft studio lighting, smile, modern digital look, cartoon, plas
           icon: "🌆",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-High-end fashion editorial street-style photograph of the person from the original photo, walking along a European city sidewalk at dusk. Candid mid-stride pose, looking to the side, one hand holding a black takeaway coffee cup, the other tucked in a trouser pocket. Wearing a relaxed grey linen shirt with visible fabric texture, rolled-up sleeves, undone top buttons, loose charcoal trousers, and clean white sneakers. Hip-level angle tilting slightly upward on a 35mm f/1.8 lens. Deep evening twilight with warm ambient glow spilling from café windows, cinematic bokeh, muted charcoal and warm amber color grade.
-NEGATIVE PROMPT: smile, looking at camera, sunny midday, suit and tie, cartoon, CGI`
+High-end fashion editorial street-style photograph of the person from the original photo, walking forward along a European city sidewalk at dusk. Confident mid-stride pose walking forward, face angled toward the lens with the exact direct gaze, head angle and eye contact from the reference portrait photo, one hand holding a black takeaway coffee cup, the other tucked in a trouser pocket. Wearing a relaxed grey linen shirt with visible fabric texture, rolled-up sleeves, undone top buttons, loose charcoal trousers, and clean white sneakers. Hip-level angle tilting slightly upward on a 50mm portrait prime lens. Deep evening twilight with warm ambient glow spilling from café windows, cinematic bokeh, muted charcoal and warm amber color grade.
+NEGATIVE PROMPT: smile, turned head, side profile, looking away from camera, blurred face, altered identity, sunny midday, suit and tie, cartoon, CGI`
         },
         {
           name: "Aufzug & Coffee Noir",
@@ -286,12 +280,12 @@ Create a photo of the person from the original photo walking forward on a smooth
 NEGATIVE PROMPT: formal wear, smile, looking down, cloudy weather, cartoon, plastic skin`
         },
         {
-          name: "Tiefgarage Graffiti Wand",
-          icon: "🎨",
+          name: "Streetwear Vans & Caprihose",
+          icon: "👟",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Inside a raw concrete basement parking garage, captured from a dramatic diagonal low-angle perspective with a 35mm f/1.4 lens. A single sharp beam of natural sunlight pierces through a ceiling opening, cutting across the dim underground space and illuminating part of the rough concrete wall. On the wall is a hyper-realistic graffiti mural of the person from the uploaded photo, painted with dripping spray cans and vibrant urban colors alongside bold street lettering. Gritty urban atmosphere, reflections on damp floor, cinematic warm and cool neon contrast.
-NEGATIVE PROMPT: cartoon, anime, fantasy style, distortion, low quality, 3D render, extra limbs, watermark`
+Modefotografie, Frontschuss, Die Person auf dem Original Foto , Zufällige Abstufung Farbe lose Passform T-Shirt, gedeckte dunkelgraue Caprihose, Rote Farbe Vans Oldschool Sneakers, Schuss von vorne,  Kamera Canon EOS-1D X Mark III, in einem niedrigen Winkel eingestellt, um die Hosenform und die Details zu erfassen, Öffnung von f/5.6 auf das Modell zu konzentrieren, lebendiger künstlerischer Dunkelheitshintergrund, Zurückhaltend, Top-down-Pin-Lichteinstellung, hoher Kontrast, realistisch, UHD, Reiche Details --ar 9:16 --v 6.1
+NEGATIVE PROMPT: smile, blurry face, face mismatch, distorted shoes, extra limbs, cartoon, 3D render`
         },
         {
           name: "Urban Courtyard & Hochhäuser",
@@ -344,12 +338,12 @@ NEGATIVE PROMPT: smile, staged studio background, cartoon, CGI, oversaturated`
     ],
     "Surreal & Avantgarde": [
         {
-          name: "Sci-Fi Portal Eclipse",
-          icon: "⭕",
+          name: "Edgy Mashup: Jacke & Hut",
+          icon: "🎩",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Cinematic sci-fi portrait of the person standing in front of a giant, glowing white circular light portal or solar eclipse halo in a pitch-black atmospheric cavern. Wearing a sleek, matte black tactile cyberpunk bodysuit with subtle carbon fiber textures. The glowing ring casts dramatic rim lighting along the silhouette, shoulders, and jawline, while soft warm atmospheric smoke and tiny floating embers drift through the dark air. Shot on 85mm anamorphic lens at eye level, high contrast chiaroscuro, mysterious and heroic mood, photorealistic 8K render with extreme texture precision.
-NEGATIVE PROMPT: smile, bright colorful environment, alien monsters, cartoon, CGI, blurry face`
+Die Person auf dem Originalfoto, die eine enge schwarze Jacke und einen Hut trägt, im Stil des Mashups von Stilen, Hellgrau und helle Bronze, Edgy, Soft-Fokus-Technik, dunkelweiß und dunkelcyan, weiche Kanten, Auffällig --ar 36:53 --stylize 750 --v 6
+NEGATIVE PROMPT: smile, colorful, messy background, distorted anatomy, cartoon, 3D render, altered face`
         },
         {
           name: "Asche-Rabe & Rauch",
@@ -517,9 +511,21 @@ const SURPRISE_PROMPTS: string[] = [
 
 const App: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const [showTour, setShowTour] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('Alle');
   const [images, setImages] = useState<{file: File | null; url: string; name: string; role?: 'portrait' | 'fullbody' | 'general'}[]>([]);
   const [prompt, setPrompt] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const tourSeen = localStorage.getItem('the_vibe_tour_seen');
+      if (!tourSeen) {
+        setShowTour(true);
+      }
+    } catch (e) {
+      // Fallback falls localStorage gesperrt ist
+    }
+  }, []);
   
   const [favorites, setFavorites] = useState<{ id: string; name: string; prompt: string }[]>(() => {
     try {
@@ -803,8 +809,8 @@ const App: React.FC = () => {
         }
       }
 
-      // Bild 1: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Tattoos aus Referenz 2)
-      setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper & Tattoos (${bodyImg.name})...`);
+      // Bild 1: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Statur aus Referenz 2)
+      setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper/Statur (${bodyImg.name})...`);
       try {
         const content1 = await editImage(multiRefs, baseFinalPrompt, { keepClothing, keepIdentity: faceSecurity });
         resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
@@ -1048,8 +1054,21 @@ const App: React.FC = () => {
     <div className={`min-h-screen transition-colors duration-300 font-sans ${isDark ? 'bg-black text-white' : 'bg-gray-50 text-gray-900'}`}>
       <div className="container mx-auto max-w-[1200px] p-3 sm:p-6 pb-24 relative z-10">
         
-        {/* Theme Toggle - sauber rechts oben ausgerichtet, damit die Mitte nicht verzerrt wird */}
-        <div className="flex justify-end mb-1">
+        {/* Header Actions: Anleitung/Tour & Theme Toggle */}
+        <div className="flex items-center justify-end gap-2 mb-2">
+            <button
+                type="button"
+                onClick={() => setShowTour(true)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 shadow-md ${
+                    isDark 
+                        ? 'border-amber-500/30 bg-gray-900/90 text-amber-300 hover:bg-gray-800' 
+                        : 'border-amber-300 bg-white text-amber-700 hover:bg-amber-50'
+                }`}
+                title="Interaktive App-Tour & Anleitung öffnen"
+            >
+                <span className="text-sm">🎓</span>
+                <span className="hidden sm:inline">Tour & Anleitung</span>
+            </button>
             <button 
                 onClick={() => setTheme(isDark ? 'light' : 'dark')} 
                 className={`p-2 rounded-full border shadow-md transition-all active:scale-95 ${isDark ? 'border-white/10 bg-gray-900/80 text-yellow-400 hover:bg-gray-800' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-100'}`}
@@ -1129,7 +1148,7 @@ const App: React.FC = () => {
                               <span>KOMBINIERT</span>
                             </div>
                             <div className="text-[8px] opacity-80 leading-tight mt-0.5">
-                              Kopf aus Porträt + Körper & Tattoos aus Ganzkörperbild
+                              Kopf aus Porträt + Körper/Statur aus Ganzkörperbild
                             </div>
                           </button>
                         </div>
@@ -1348,6 +1367,9 @@ const App: React.FC = () => {
                                 </button>
                             )}
                         </div>
+                        <p className="mt-1.5 text-[10px] leading-normal opacity-40 font-medium select-none">
+                            💡 <span className="font-semibold">Tipp:</span> Kurze, klare Sätze zum Motiv genügen. Vermeide Keyword-Listen und überflüssige Kameradaten – sie verschlechtern die Ähnlichkeit.
+                        </p>
                         {enhanceError && (
                             <p className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-lg">
                                 {enhanceError}
@@ -1439,7 +1461,7 @@ const App: React.FC = () => {
                     <button 
                         onClick={handleSubmit} 
                         disabled={isLoading || images.length === 0 || !prompt} 
-                        className={`w-full py-4 sm:py-5 px-4 rounded-2xl font-black text-xs sm:text-sm tracking-[0.2em] sm:tracking-[0.25em] uppercase transition-all shadow-2xl active:scale-95 flex items-center justify-center gap-3 whitespace-nowrap ${
+                        className={`w-full py-4 sm:py-5 px-4 rounded-2xl font-black text-xs sm:text-sm tracking-[0.2em] sm:tracking-[0.25em] uppercase transition-all shadow-2xl active:scale-95 flex items-center justify-center gap-3 ${
                             isLoading || images.length === 0 || !prompt
                                 ? (isDark ? 'bg-gray-800/80 text-gray-500 border border-white/5 cursor-not-allowed' : 'bg-gray-200 text-gray-400 cursor-not-allowed')
                                 : (isDark 
@@ -1447,8 +1469,16 @@ const App: React.FC = () => {
                                     : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-600/30')
                         }`}
                     >
-                        {isLoading ? <><Spinner /> {processingStatus}</> : 'START PRODUCTION'}
+                        {isLoading ? <><Spinner /> <span>PRODUKTION LÄUFT...</span></> : 'START PRODUCTION'}
                     </button>
+
+                    {isLoading && processingStatus && (
+                        <div className="mt-3 px-3 py-2 rounded-xl bg-purple-950/40 border border-purple-500/30 text-center animate-pulse">
+                            <p className="text-[11px] font-medium text-purple-200 truncate leading-tight">
+                                {processingStatus}
+                            </p>
+                        </div>
+                    )}
                 </section>
             </div>
 
@@ -1474,6 +1504,7 @@ const App: React.FC = () => {
       {zoomedImage && <ZoomModal src={zoomedImage.src} originalSrc={zoomedImage.originalSrc} onClose={() => setZoomedImage(null)} />}
       {saveModalData && <SaveOptionsModal data={saveModalData} onClose={() => setSaveModalData(null)} />}
       {imageToCrop && <CropModal imageToCrop={imageToCrop} onClose={() => setImageToCrop(null)} onCropSave={(f, i) => { setImages(prev => { const upd = [...prev]; upd[i] = {file: f, url: URL.createObjectURL(f), name: f.name}; return upd; }); setImageToCrop(null); }} />}
+      <OnboardingTour isOpen={showTour} onClose={() => setShowTour(false)} isDarkMode={isDark} />
     </div>
   );
 };
