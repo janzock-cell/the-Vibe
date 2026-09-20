@@ -142,6 +142,28 @@ const isNetlify = typeof window !== 'undefined' && window.location.hostname.incl
 
 export const API_BASE = (isLocalDev || isNetlify) ? '' : 'https://the-vibe-studio.netlify.app';
 
+const parseJsonResponse = async (response: Response): Promise<any> => {
+  const text = await response.text();
+  let resJson: any;
+  try {
+    resJson = JSON.parse(text);
+  } catch (err) {
+    if (response.status === 504 || text.includes('Gateway Time-out') || text.includes('Endpoint timed out')) {
+      throw new Error('Zeitüberschreitung (Netlify 26s Limit): Die Bildgenerierung hat zu lange gedauert. Bitte erneut versuchen.');
+    }
+    if (response.status === 502 || text.includes('Bad Gateway')) {
+      throw new Error('Server-Gateway-Fehler (502): Der Server ist vorübergehend überlastet. Bitte kurz warten.');
+    }
+    throw new Error(`Serverfehler (${response.status}): Ungültige Antwort empfangen.`);
+  }
+
+  if (!response.ok) {
+    throw new Error(resJson.error || `Serverfehler (${response.status})`);
+  }
+
+  return resJson;
+};
+
 export const enhancePrompt = async (
   prompt: string,
   mode: 'creative' | 'beauty' = 'creative'
@@ -157,11 +179,7 @@ export const enhancePrompt = async (
     }),
   });
 
-  const resJson = await response.json();
-  if (!response.ok) {
-    throw new Error(resJson.error || 'Fehler beim Verbessern des Prompts.');
-  }
-
+  const resJson = await parseJsonResponse(response);
   return resJson.enhancedPrompt;
 };
 
@@ -200,11 +218,7 @@ export const editImage = async (
       }),
     });
 
-    const resJson = await response.json();
-    if (!response.ok) {
-      throw new Error(resJson.error || `Serverfehler (${response.status})`);
-    }
-
+    const resJson = await parseJsonResponse(response);
     return resJson.result;
   } else {
     // Maximale Detailtreue (2048x2048, 0.98) für unverfälschte Gesichts-Mikrotextur
@@ -223,11 +237,7 @@ export const editImage = async (
       }),
     });
 
-    const resJson = await response.json();
-    if (!response.ok) {
-      throw new Error(resJson.error || `Serverfehler (${response.status})`);
-    }
-
+    const resJson = await parseJsonResponse(response);
     return resJson.result;
   }
 };
@@ -258,10 +268,6 @@ export const generateAnimatedVideo = async (
     }),
   });
 
-  const resJson = await response.json();
-  if (!response.ok) {
-    throw new Error(resJson.error || `Serverfehler (${response.status})`);
-  }
-
+  const resJson = await parseJsonResponse(response);
   return resJson.result;
 };

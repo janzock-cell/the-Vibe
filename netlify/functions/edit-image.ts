@@ -207,6 +207,8 @@ ${prompt}`;
     let lastFinishReason: string | null = null;
     let lastTextResult: string | null = null;
     let successfulModelName: string = 'gemini-2.5-flash-image';
+    const startTime = Date.now();
+    const hasTimeRemaining = () => (Date.now() - startTime) < 21000;
 
     const runWithModel = async (modelName: string, parts: any[]) => {
       const config: any = {
@@ -226,25 +228,21 @@ ${prompt}`;
     };
 
     // Stufe 1: Schnelles Hauptmodell gemini-2.5-flash-image (2K)
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        if (attempt > 1) await new Promise(r => setTimeout(r, 2000));
-        console.log(`[The Vibe 2K] Versuch ${attempt} mit gemini-2.5-flash-image...`);
-        const { imageResult, textResult, finishReason } = await runWithModel('gemini-2.5-flash-image', requestParts);
-        lastFinishReason = finishReason;
-        if (textResult) lastTextResult = textResult;
-        if (imageResult) {
-          finalImageResult = imageResult;
-          successfulModelName = 'gemini-2.5-flash-image';
-          break;
-        }
-      } catch (err: any) {
-        console.warn(`[gemini-2.5-flash-image] Versuch ${attempt} fehlgeschlagen:`, err?.message || err);
+    try {
+      console.log(`[The Vibe 2K] Hauptversuch mit gemini-2.5-flash-image...`);
+      const { imageResult, textResult, finishReason } = await runWithModel('gemini-2.5-flash-image', requestParts);
+      lastFinishReason = finishReason;
+      if (textResult) lastTextResult = textResult;
+      if (imageResult) {
+        finalImageResult = imageResult;
+        successfulModelName = 'gemini-2.5-flash-image';
       }
+    } catch (err: any) {
+      console.warn(`[gemini-2.5-flash-image] Fehlgeschlagen:`, err?.message || err);
     }
 
-    // Stufe 2: Fallback auf gemini-3.1-flash-image (2K)
-    if (!finalImageResult) {
+    // Stufe 2: Fallback auf gemini-3.1-flash-image (2K), falls Zeitbudget vorhanden
+    if (!finalImageResult && hasTimeRemaining()) {
       try {
         console.log(`[The Vibe 2K] Fallback auf gemini-3.1-flash-image...`);
         const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-image', requestParts);
@@ -259,8 +257,8 @@ ${prompt}`;
       }
     }
 
-    // Stufe 3: Fallback auf gemini-3.1-flash-lite-image
-    if (!finalImageResult) {
+    // Stufe 3: Schneller Fallback auf gemini-3.1-flash-lite-image
+    if (!finalImageResult && hasTimeRemaining()) {
       try {
         console.log(`[The Vibe 2K] Fallback auf gemini-3.1-flash-lite-image...`);
         const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-lite-image', requestParts);
@@ -276,7 +274,7 @@ ${prompt}`;
     }
 
     // Sicherheits-Heuristik-Retry falls geblockt
-    if (!finalImageResult && (lastFinishReason === 'SAFETY' || lastFinishReason === 'IMAGE_SAFETY' || lastFinishReason === 'IMAGE_OTHER' || lastFinishReason === 'OTHER')) {
+    if (!finalImageResult && hasTimeRemaining() && (lastFinishReason === 'SAFETY' || lastFinishReason === 'IMAGE_SAFETY' || lastFinishReason === 'IMAGE_OTHER' || lastFinishReason === 'OTHER')) {
       console.log(`[The Vibe] Neutraler Fallback-Versuch (${lastFinishReason})...`);
       const cleanUserPrompt = prompt.replace(/[^\w\säöüÄÖÜß,.\-]/gi, ' ').replace(/\s+/g, ' ').trim();
       const fallbackPrompt = `Erstelle ein professionelles, stilvolles Porträtfoto: ${cleanUserPrompt}. Natürliche Ausstrahlung, authentische Gesichtszüge, fotorealistische Qualität und stimmige Studiobeleuchtung.`;

@@ -148,14 +148,6 @@ Close-up studio portrait, the theme is vintage retro editorial, of the person fr
 NEGATIVE PROMPT: smile, teeth, cartoon, 3D render, distorted fingers, extra limbs, blurry face, face mismatch`
         },
         {
-          name: "Hot Pink Silhouette & Kontrast",
-          icon: "💖",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-photography, portrait of contrast, profile silhouette of a woman, Die Person auf dem Originalfoto mit exakter Beibehaltung der Gesichtssilhouette und Knochenstruktur, vibrant hot pink backdrop, visualize using a camera setup that mimics a large aperture, focusing solely on the silhouette's edge, while a low ISO maintains the richness of color without grain, photorealistic, UHD --ar 9:16 --chaos 1.7 --style raw
-NEGATIVE PROMPT: smile, teeth, blurry profile, altered facial features, washed out pink, cartoon, 3D render, face mismatch`
-        },
-        {
           name: "Studio Barhocker & Anzug",
           icon: "🪑",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
