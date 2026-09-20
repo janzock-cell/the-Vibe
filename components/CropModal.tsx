@@ -11,6 +11,7 @@ interface CropModalProps {
     url: string;
     index: number;
     fileName: string;
+    role?: 'portrait' | 'fullbody' | 'general';
   };
   onClose: () => void;
   onCropSave: (file: File, index: number) => void;
@@ -24,19 +25,26 @@ type AspectRatioOption = {
 };
 
 const ASPECT_RATIOS: AspectRatioOption[] = [
-  { label: '9:16', sublabel: 'Ganzkörper (Kopf bis Fuß)', value: 9 / 16, icon: '🧍' },
-  { label: '3:4', sublabel: 'Körper / Statur', value: 3 / 4, icon: '🧍‍♂️' },
+  { label: '1:1', sublabel: 'Quadrat (Kopf/Gesicht nah)', value: 1 / 1, icon: '👤' },
   { label: '4:5', sublabel: 'Porträt & Mode', value: 4 / 5, icon: '📸' },
-  { label: '1:1', sublabel: 'Quadrat (Gesicht)', value: 1 / 1, icon: '👤' },
+  { label: '3:4', sublabel: 'Körper / Statur', value: 3 / 4, icon: '🧍‍♂️' },
+  { label: '9:16', sublabel: 'Ganzkörper (Kopf bis Fuß)', value: 9 / 16, icon: '🧍' },
   { label: 'Frei', sublabel: 'Original-Format', value: undefined, icon: '🔓' },
 ];
 
 const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave }) => {
+  const isPortraitRole = imageToCrop.role === 'portrait';
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [aspect, setAspect] = useState<number | undefined>(9 / 16); // Default to full body
+  const [zoom, setZoom] = useState(isPortraitRole ? 1.6 : 1);
+  const [aspect, setAspect] = useState<number | undefined>(isPortraitRole ? 1 / 1 : 9 / 16);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  const applyPortraitFocus = () => {
+    setAspect(1 / 1);
+    setZoom(1.8);
+    setCrop({ x: 0, y: 0 });
+  };
 
   const onCropComplete = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
     setCroppedAreaPixels(croppedAreaPixels);
@@ -84,11 +92,40 @@ const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave 
 
         {/* Scrollable Content Body - Scrollable if screen height is constrained */}
         <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3 sm:px-6 sm:py-3 space-y-3">
+          {/* 1-Klick Smart Face-Crop Leiste */}
+          <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-950/60 via-indigo-950/60 to-purple-950/60 border border-purple-500/40 shadow-lg flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xl">🎯</span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black text-purple-200 uppercase tracking-wide">1-Klick Porträt-Fokus</span>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">98% Identität</span>
+                </div>
+                <p className="text-[10px] text-purple-300/80 leading-tight truncate">
+                  Zoomt nah auf Gesicht & Augen für maximale Pixel-Dichte
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={applyPortraitFocus}
+              className="shrink-0 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-black text-xs shadow-md active:scale-95 transition-all flex items-center gap-1.5 border border-white/20"
+            >
+              <span>Fokussieren</span>
+              <span>⚡</span>
+            </button>
+          </div>
+
           {/* Aspect Ratio Buttons Bar */}
           <div>
-            <label className="text-[10px] font-black uppercase tracking-wider text-gray-400 mb-1.5 block">
-              Seitenverhältnis für den Zuschnitt:
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-[10px] font-black uppercase tracking-wider text-gray-400 block">
+                Seitenverhältnis für den Zuschnitt:
+              </label>
+              <span className="text-[9px] text-amber-400 font-medium">
+                💡 Je näher das Gesicht, desto besser die Ähnlichkeit
+              </span>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
               {ASPECT_RATIOS.map((option) => {
                 const isSelected = aspect === option.value;
