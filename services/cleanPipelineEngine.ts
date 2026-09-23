@@ -83,7 +83,8 @@ export class CleanPipelineEngine {
       "- Bild 1 ist das unveränderliche Identitäts-Original. Alle geometrischen Knochenpunkte (Kiefer, Augenhöhlen, Nasenbein, Lippenbogen) sind starr verankert.",
       "- MIKROMIMIK & BLICK: Der authentische Blick und die Mimik der Person werden unverändert beibehalten. Entspannte, natürliche Lider (keine künstlich aufgerissenen oder aggressiven Augen).",
       "- NASE & MUND: Schmale, feine Nasenkontur 1:1 wie im Original erhalten. Feine, natürliche Lippenstärke in originaler Kontur.",
-      "- MUND-LOCK ULTRA: Die Lippenform des Originalfotos exakt erhalten. Lippen bleiben natürlich geschlossen, niemals künstlich öffnen oder Zähne erfinden.",
+      "- MUND-LOCK ULTRA: Die Lippenform des Originalfotos exakt erhalten. Lippen bleiben absolut natürlich geschlossen, niemals künstlich öffnen oder Zähne erfinden.",
+      "- HAUT & MERKMALE: Niemals ungefragte Tattoos, Narben oder fremde Hautmuster auf Armen oder Händen hinzudichten. Die Haut bleibt rein, wenn im Gesichtsfoto keine Tattoos zu sehen sind.",
       "- ANTI-VERDECKUNG: Niemals Sonnenbrillen aufsetzen, Augenpartie muss zu 100% unverdeckt und gestochen scharf bleiben.",
       "- ANTI-AGING: Das biologische Alter exakt erhalten. Keine Altersflecken oder fremden Bärte hinzudichten.",
       `- LICHT-KALIBRIERUNG: Ursprüngliche Farbtemperatur ca. ${biometricProfile.estimatedKelvin}K. Szenenlicht muss sich physikalisch weich um diese Haut legen, ohne Poren zu überstrahlen.`

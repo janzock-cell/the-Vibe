@@ -182,9 +182,10 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
         });
 
         if (sortedImages.length > 1) {
+          const hasExplicitTattoos = options?.hasTattoos === true || (prompt && /tattoo|tätowier/i.test(prompt));
           multiReferenceDirective = `Referenz-Instruktionen für diese reale Person:
-- Bild 1 ist das Porträt (Kopf & Gesicht): Die unverfälschte Gesichtsidentität, Knochenstruktur, Augen, Nase, Lippen, der reale Gesichtsausdruck (kein künstliches Lächeln hinzufügen, Mimik unverändert beibehalten) und die echte Hautstruktur mit Poren MÜSSEN zu 100% aus Bild 1 stammen. Niemals das Gesicht neu malen oder verfremden.
-- Bild 2 ist die Körper- und Statur-Referenz: Übernimm die Statur, den realen Körperbau sowie alle sichtbaren Tätowierungen (Tattoos) an Armen, Beinen, Händen und Körper detailgetreu aus Bild 2.
+- Bild 1 ist das Porträt (Kopf & Gesicht): Die unverfälschte Gesichtsidentität, Knochenstruktur, Augen, Nase, Lippen, der reale Gesichtsausdruck (kein künstliches Lächeln hinzufügen, Mimik unverändert beibehalten) und die echte Hautstruktur mit Poren MÜSSEN zu 100% aus Bild 1 stammen. Bild 1 ist die EINZIGE Gesichtsreferenz. Niemals das Gesicht neu malen, verfremden oder durch Bild 2 ersetzen.
+- Bild 2 ist die Körper- und Statur-Referenz: Übernimm ausschließlich den realen Körperbau, die Schulterbreite und die Statur ab Halsansatz aus Bild 2. Das Gesicht aus Bild 2 wird vollkommen ignoriert und verworfen.${hasExplicitTattoos ? ' Alle sichtbaren echten Tätowierungen (Tattoos) detailgetreu übernehmen.' : ' Niemals künstliche Tätowierungen erfinden, wenn die Person auf der Referenz keine hat.'}
 - Gesamtergebnis: Ein einzelnes, stimmiges, hochauflösendes Foto in professioneller Studio-Qualität (keine Collage, kein künstlicher Look).`;
         }
       } else if (image) {
@@ -209,9 +210,9 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
         ? `ABSOLUTE IDENTITÄTS-KONSTANTE & GESICHTSSCHUTZ (MAXIMALE DETAILTREUE):
 - Die Person auf dem Referenzfoto ist eine reale menschliche Identität. Das Gesicht ist der unantastbare geometrische Anker: Augenform, Lidfalten, Irisreflexion, Blick, Augenbrauen, Nasenrücken, Lippenkontur, Wangenknochen und Kinnlinie müssen 1:1 originalgetreu erhalten bleiben.
 - Strengstes Verbot von Gesichts-Morphing, AI-Smoothing oder Neuzeichnung: Verändere die Knochenstruktur und Gesichtsgeometrie nicht.
-- Exakter Gesichtsausdruck: Authentische Mimik unverändert beibehalten. Der Blick ist entspannt und natürlich (keine künstlich aufgerissenen Augen, kein aggressiver Starreblick).
+- Exakter Gesichtsausdruck & Kopfhaltung: Authentische Mimik und Blickrichtung unverändert beibehalten. Der Blick ist entspannt und natürlich (keine künstlich aufgerissenen Augen, kein aggressiver Starreblick, keine gewaltsame Verdrehung der Kopfachse).
 - Nase & Mund: Schlanke, zierliche Nasenkontur 1:1 erhalten (keine künstliche Verdickung). Feine, natürliche Lippenstärke in originaler Kontur.
-- Mund-Lock: Lippen bleiben natürlich geschlossen wie im Original (niemals künstlich öffnen oder Zähne hinzuerfinden).
+- Mund-Lock Ultra: Lippenstellung des Originals 1:1 beibehalten. Sind die Lippen im Original geschlossen, bleiben sie natürlich geschlossen (absolut keine Zähne erfinden, kein künstliches Lächeln erzwingen).
 - Anti-Verdeckungs-Regel: Niemals Sonnenbrillen oder verdunkelte Gläser aufsetzen, außer der Benutzer fordert dies ausdrücklich im Text. Die Augen und der Blick müssen immer vollständig sichtbar und scharf sein.
 - Anti-Alters-Drift: Das biologische Alter der Person exakt beibehalten. Niemals die Person künstlich vergreisen, keine weißen Vollbärte oder Altersflecken hinzudichten, die im Original nicht existieren.
 - Echte optische Hauttextur: Natürliche Poren, feine Mimiklinien und Hauttöne exakt beibehalten. Absolut kein Airbrush, keine Porzellanhaut, kein künstlicher Weichzeichner.
@@ -222,11 +223,15 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
         ? "Behalte Kleidung und Styling vom Originalfoto bei."
         : "Passe das Outfit stilvoll an die Szene an.";
 
+      const bodyTypeInstruction = options?.bodyType 
+        ? `STATUR & KÖRPERBAU: ${options.bodyType}. Harmonisch, anatomisch präzise und passend zur Person abbilden.` 
+        : "";
+
       const photorealismDirective = "Gestochen scharfe Mittelformat-Fotografie, unkomprimierte Sensor-Mikroschärfe, natürliche Tiefenschärfe mit Fokus auf den Augen. Authentic 35mm photography, natural micro-pores, strict facial geometry preservation, zero beauty filter.";
 
       const finalPrompt = `Professionelle Fotografie: ${prompt}.
 ${multiReferenceDirective ? `${multiReferenceDirective}\n\n` : ''}${identityInstruction}
-${clothingInstruction}
+${bodyTypeInstruction ? `${bodyTypeInstruction}\n` : ''}${clothingInstruction}
 ${photorealismDirective}`;
 
       const requestParts = [...imageParts, { text: finalPrompt }];

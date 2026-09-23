@@ -8,9 +8,9 @@ import SaveOptionsModal from './components/SaveOptionsModal';
 import CropModal from './components/CropModal';
 import AdjustmentPanel, { Adjustments } from './components/AdjustmentPanel';
 import MakeupPanel, { MakeupState } from './components/MakeupPanel';
-import SceneConfigurationPanel, { FRAMING_OPTIONS } from './components/SceneConfigurationPanel';
+import SceneConfigurationPanel, { FRAMING_OPTIONS, BODY_TYPE_PRESETS } from './components/SceneConfigurationPanel';
 import OnboardingTour from './components/OnboardingTour';
-import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService'; // generateAnimatedVideo importiert
+import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService';
 import type { ReferenceImageInput } from './services/geminiService';
 import type { BatchResult, GenerationVersion, SceneFraming } from './types';
 
@@ -557,8 +557,19 @@ const App: React.FC = () => {
   const [faceSecurity, setFaceSecurity] = useState<boolean>(true);
   const [multiImageMode, setMultiImageMode] = useState<'duo_portrait' | 'multi_ref' | 'individual'>('duo_portrait');
   const [sceneFraming, setSceneFraming] = useState<SceneFraming | null>(null);
+  const [selectedBodyType, setSelectedBodyType] = useState<string>('original');
+  const [customBodyType, setCustomBodyType] = useState<string>('');
+  const [hasTattoos, setHasTattoos] = useState<boolean>(false);
+
+  const getEffectiveBodyTypeInstruction = (): string | undefined => {
+    if (selectedBodyType === 'custom') {
+      return customBodyType.trim() ? customBodyType.trim() : undefined;
+    }
+    const preset = BODY_TYPE_PRESETS.find(b => b.id === selectedBodyType);
+    return preset && preset.instruction ? preset.instruction : undefined;
+  };
   
-  const [motionEffect, setMotionEffect] = useState<keyof typeof MOTION_EFFECTS | null>(null); // State für Motion-Effekt
+  const [motionEffect, setMotionEffect] = useState<keyof typeof MOTION_EFFECTS | null>(null);
   
   const [activePanel, setActivePanel] = useState<'tech' | 'makeup' | null>(null);
   const [adjustments, setAdjustments] = useState<Adjustments>(DEFAULT_ADJUSTMENTS);
@@ -800,7 +811,12 @@ const App: React.FC = () => {
       const promptCloseUp = `${baseFinalPrompt}. Framing & Optik: Enge Nahaufnahme (Tight Close-Up Portrait), gestochen scharfer Fokus auf Augen, Iris, Amorbogen-Lippenkontur und natürliche Hautporen, intimer Blickkontakt.`;
       setProcessingStatus(`Generiere Aufnahme 1: Nahaufnahme mit 98% Identität (${portraitImg.name})...`);
       try {
-        const content1 = await editImage(portraitImg.file || portraitImg.url, promptCloseUp, { keepClothing, keepIdentity: faceSecurity });
+        const content1 = await editImage(portraitImg.file || portraitImg.url, promptCloseUp, {
+          keepClothing,
+          keepIdentity: faceSecurity,
+          bodyType: getEffectiveBodyTypeInstruction(),
+          hasTattoos,
+        });
         resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[0].currentVersionIndex = 0;
         setResults([...resultsList]);
@@ -815,7 +831,12 @@ const App: React.FC = () => {
       const promptMedium = `${baseFinalPrompt}. Framing & Optik: Halbtotale (Medium Shot), zeigt die Person von Kopf bis Taille, harmonisch eingebettet in die Szene, natürliche Pose.`;
       setProcessingStatus(`Generiere Aufnahme 2: Halbtotale mit 98% Identität (${portraitImg.name})...`);
       try {
-        const content2 = await editImage(portraitImg.file || portraitImg.url, promptMedium, { keepClothing, keepIdentity: faceSecurity });
+        const content2 = await editImage(portraitImg.file || portraitImg.url, promptMedium, {
+          keepClothing,
+          keepIdentity: faceSecurity,
+          bodyType: getEffectiveBodyTypeInstruction(),
+          hasTattoos,
+        });
         resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[1].currentVersionIndex = 0;
         setResults([...resultsList]);
@@ -874,7 +895,12 @@ const App: React.FC = () => {
       // Bild 1: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Statur aus Referenz 2)
       setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper/Statur (${bodyImg.name})...`);
       try {
-        const content1 = await editImage(multiRefs, baseFinalPrompt, { keepClothing, keepIdentity: faceSecurity });
+        const content1 = await editImage(multiRefs, baseFinalPrompt, {
+          keepClothing,
+          keepIdentity: faceSecurity,
+          bodyType: getEffectiveBodyTypeInstruction(),
+          hasTattoos,
+        });
         resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[0].currentVersionIndex = 0;
         setResults([...resultsList]);
@@ -888,7 +914,12 @@ const App: React.FC = () => {
       // Bild 2: Reines Master-Porträt direkt auf dem Porträt-Foto (die bewährte 90%+ Methode!)
       setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue (~90%+)...`);
       try {
-        const content2 = await editImage(portraitImg.file || portraitImg.url, baseFinalPrompt, { keepClothing, keepIdentity: faceSecurity });
+        const content2 = await editImage(portraitImg.file || portraitImg.url, baseFinalPrompt, {
+          keepClothing,
+          keepIdentity: faceSecurity,
+          bodyType: getEffectiveBodyTypeInstruction(),
+          hasTattoos,
+        });
         resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[1].currentVersionIndex = 0;
         setResults([...resultsList]);
@@ -982,7 +1013,12 @@ const App: React.FC = () => {
                 inputPayload = image.file || image.url;
               }
 
-              const content = await editImage(inputPayload, finalPrompt, { keepClothing, keepIdentity: faceSecurity });
+              const content = await editImage(inputPayload, finalPrompt, {
+                keepClothing,
+                keepIdentity: faceSecurity,
+                bodyType: getEffectiveBodyTypeInstruction(),
+                hasTattoos,
+              });
               
               currentBatch[i].versions = [{ result: { type: 'image', content }, error: null, timestamp: Date.now(), feedback: null }];
               currentBatch[i].currentVersionIndex = 0;
@@ -1059,7 +1095,9 @@ const App: React.FC = () => {
 
       const newContent = await editImage(inputToUse, variationPrompt, {
         keepClothing,
-        keepIdentity: faceSecurity
+        keepIdentity: faceSecurity,
+        bodyType: getEffectiveBodyTypeInstruction(),
+        hasTattoos,
       });
 
       const newVersion: GenerationVersion = {
@@ -1242,10 +1280,16 @@ const App: React.FC = () => {
                 </section>
 
                 <section className={`p-6 rounded-2xl border shadow-xl space-y-6 ${isDark ? 'bg-gray-900/50 border-white/5' : 'bg-white border-gray-200'}`}>
-                    {/* Szenen-Konfigurations-Panel (Nahaufnahme, Halbtotale, Ganzkörper) */}
+                    {/* Szenen-Konfigurations-Panel (Nahaufnahme, Halbtotale, Ganzkörper + Statur/Maße + Tattoo-Schutz) */}
                     <SceneConfigurationPanel 
                       selectedFraming={sceneFraming}
                       onSelectFraming={handleSelectFraming}
+                      selectedBodyType={selectedBodyType}
+                      onSelectBodyType={setSelectedBodyType}
+                      customBodyType={customBodyType}
+                      onChangeCustomBodyType={setCustomBodyType}
+                      hasTattoos={hasTattoos}
+                      onToggleHasTattoos={setHasTattoos}
                       isDarkMode={isDark}
                     />
 

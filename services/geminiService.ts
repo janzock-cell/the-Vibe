@@ -190,10 +190,17 @@ export interface ReferenceImageInput {
   role?: 'portrait' | 'fullbody' | 'general';
 }
 
+export interface EditImageOptions {
+  keepClothing: boolean;
+  keepIdentity: boolean;
+  bodyType?: string;
+  hasTattoos?: boolean;
+}
+
 export const editImage = async (
     imageInput: File | string | ReferenceImageInput[], 
     prompt: string, 
-    options: { keepClothing: boolean; keepIdentity: boolean }
+    options: EditImageOptions
 ): Promise<string> => {
   let effectivePrompt = prompt;
 

@@ -46,6 +46,12 @@ const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave 
     setCrop({ x: 0, y: 0 });
   };
 
+  const applyHeadlessBodyFocus = () => {
+    setAspect(3 / 4);
+    setZoom(1.25);
+    setCrop({ x: 0, y: 50 });
+  };
+
   const onCropComplete = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
@@ -92,28 +98,55 @@ const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave 
 
         {/* Scrollable Content Body - Scrollable if screen height is constrained */}
         <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3 sm:px-6 sm:py-3 space-y-3">
-          {/* 1-Klick Smart Face-Crop Leiste */}
-          <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-950/60 via-indigo-950/60 to-purple-950/60 border border-purple-500/40 shadow-lg flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xl">🎯</span>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-black text-purple-200 uppercase tracking-wide">1-Klick Porträt-Fokus</span>
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">98% Identität</span>
+          {/* 1-Klick Smart Focus Leiste (Porträt vs Körper ohne Kopf) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {/* Option A: Porträt-Fokus */}
+            <div className="p-2.5 rounded-xl bg-gradient-to-r from-purple-950/60 via-indigo-950/60 to-purple-950/60 border border-purple-500/40 shadow-lg flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-lg">🎯</span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black text-purple-200 uppercase tracking-wide">Porträt-Fokus</span>
+                    <span className="text-[8px] font-bold px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">Kopf nah</span>
+                  </div>
+                  <p className="text-[9px] text-purple-300/80 leading-tight truncate">
+                    Gesicht nah heranholen für 98% Identität
+                  </p>
                 </div>
-                <p className="text-[10px] text-purple-300/80 leading-tight truncate">
-                  Zoomt nah auf Gesicht & Augen für maximale Pixel-Dichte
-                </p>
               </div>
+              <button
+                type="button"
+                onClick={applyPortraitFocus}
+                className="shrink-0 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-black text-[11px] shadow-md active:scale-95 transition-all flex items-center gap-1 border border-white/20"
+              >
+                <span>Fokus</span>
+                <span>⚡</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={applyPortraitFocus}
-              className="shrink-0 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-black text-xs shadow-md active:scale-95 transition-all flex items-center gap-1.5 border border-white/20"
-            >
-              <span>Fokussieren</span>
-              <span>⚡</span>
-            </button>
+
+            {/* Option B: Statur ohne Kopf (Anti-0%-Ganzkörper-Falle) */}
+            <div className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-950/60 via-teal-950/60 to-emerald-950/60 border border-emerald-500/40 shadow-lg flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-lg">🧍</span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black text-emerald-200 uppercase tracking-wide">Körper / Statur</span>
+                    <span className="text-[8px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Ohne Kopf</span>
+                  </div>
+                  <p className="text-[9px] text-emerald-300/80 leading-tight truncate">
+                    Schneidet Kopf ab (kein Gesichtsverlust bei 2 Bildern!)
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={applyHeadlessBodyFocus}
+                className="shrink-0 px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-black text-[11px] shadow-md active:scale-95 transition-all flex items-center gap-1 border border-white/20"
+              >
+                <span>Statur</span>
+                <span>✂️</span>
+              </button>
+            </div>
           </div>
 
           {/* Aspect Ratio Buttons Bar */}
