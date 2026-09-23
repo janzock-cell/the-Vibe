@@ -21,8 +21,23 @@ export default async function getCroppedImg(
     throw new Error('Could not get canvas context');
   }
 
-  canvas.width = pixelCrop.width;
-  canvas.height = pixelCrop.height;
+  // Altlasten-Schutz: Wenn pixelCrop klein ist (z.B. starker Zoom auf Gesicht),
+  // verhindern wir Pixelmatsch durch hochqualitatives Upsampling auf mindestens 1024px.
+  const minDim = 1024;
+  let targetWidth = pixelCrop.width;
+  let targetHeight = pixelCrop.height;
+
+  if (targetWidth < minDim || targetHeight < minDim) {
+    const scale = Math.max(minDim / targetWidth, minDim / targetHeight);
+    targetWidth = Math.round(targetWidth * scale);
+    targetHeight = Math.round(targetHeight * scale);
+  }
+
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   ctx.drawImage(
     image,
@@ -32,8 +47,8 @@ export default async function getCroppedImg(
     pixelCrop.height,
     0,
     0,
-    pixelCrop.width,
-    pixelCrop.height
+    targetWidth,
+    targetHeight
   );
 
   return new Promise((resolve) => {

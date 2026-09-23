@@ -183,6 +183,8 @@ export const enhancePrompt = async (
   return resJson.enhancedPrompt;
 };
 
+import { cleanPipeline } from './cleanPipelineEngine';
+
 export interface ReferenceImageInput {
   fileOrUrl: File | string;
   role?: 'portrait' | 'fullbody' | 'general';
@@ -193,6 +195,23 @@ export const editImage = async (
     prompt: string, 
     options: { keepClothing: boolean; keepIdentity: boolean }
 ): Promise<string> => {
+  let effectivePrompt = prompt;
+
+  if (options.keepIdentity) {
+    try {
+      const primaryItem = Array.isArray(imageInput) 
+        ? (imageInput.find(img => (typeof img === 'object' && 'role' in img && img.role === 'portrait')) || imageInput[0])
+        : imageInput;
+      const fileOrUrl = (typeof primaryItem === 'object' && 'fileOrUrl' in primaryItem) ? primaryItem.fileOrUrl : primaryItem;
+      const url = typeof fileOrUrl === 'string' ? fileOrUrl : URL.createObjectURL(fileOrUrl);
+      const anchor = await cleanPipeline.createMasterAnchor(url);
+      const directives = cleanPipeline.buildAnchorDirectives(anchor);
+      effectivePrompt = `${directives}\n\n${prompt}`;
+    } catch (e) {
+      console.warn("[cleanPipeline] Master Anchor Info:", e);
+    }
+  }
+
   if (Array.isArray(imageInput)) {
     const processedImages = await Promise.all(
       imageInput.map(async (item) => {
@@ -213,7 +232,7 @@ export const editImage = async (
       },
       body: JSON.stringify({
         imagesList: processedImages,
-        prompt,
+        prompt: effectivePrompt,
         options,
       }),
     });
@@ -232,7 +251,7 @@ export const editImage = async (
       body: JSON.stringify({
         image: data,
         mimeType,
-        prompt,
+        prompt: effectivePrompt,
         options,
       }),
     });
