@@ -154,6 +154,9 @@ const parseJsonResponse = async (response: Response): Promise<any> => {
     if (response.status === 502 || text.includes('Bad Gateway')) {
       throw new Error('Server-Gateway-Fehler (502): Der Server ist vorübergehend überlastet. Bitte kurz warten.');
     }
+    if (response.status === 500 || text.includes('Internal Server Error') || text.includes('Anforderungs-ID') || text.includes('503')) {
+      throw new Error('Google-KI-Server kurzzeitig ausgelastet (503/500). Bitte kurz warten und auf "Erneut versuchen" tippen.');
+    }
     throw new Error(`Serverfehler (${response.status}): Ungültige Antwort empfangen.`);
   }
 

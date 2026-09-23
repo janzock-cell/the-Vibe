@@ -187,6 +187,26 @@ ${photorealismDirective}`;
       }
     } catch (err: any) {
       console.warn(`[gemini-3.1-flash-image] Fehlgeschlagen:`, err?.message || err);
+      // Stiller Auto-Retry bei 503 / UNAVAILABLE / Auslastungsspitzen von Google
+      const isTransient = err?.message?.includes('503') || 
+                          err?.message?.includes('UNAVAILABLE') || 
+                          err?.message?.includes('overloaded') ||
+                          JSON.stringify(err).includes('503');
+      if (isTransient && hasTimeRemaining()) {
+        console.log(`[The Vibe 2K] Google 503 erkannt. Stiller Auto-Retry nach 1.2s...`);
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        try {
+          const retryRes = await runWithModel('gemini-3.1-flash-image', requestParts);
+          lastFinishReason = retryRes.finishReason;
+          if (retryRes.textResult) lastTextResult = retryRes.textResult;
+          if (retryRes.imageResult) {
+            finalImageResult = retryRes.imageResult;
+            successfulModelName = 'gemini-3.1-flash-image';
+          }
+        } catch (retryErr: any) {
+          console.warn(`[gemini-3.1-flash-image] Auto-Retry ebenfalls fehlgeschlagen:`, retryErr?.message || retryErr);
+        }
+      }
     }
 
     // Stufe 2: Fallback auf gemini-3.1-flash-lite-image, falls Zeitbudget vorhanden
