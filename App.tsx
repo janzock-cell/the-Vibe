@@ -1195,7 +1195,7 @@ const App: React.FC = () => {
 
   return (
     <div className={`min-h-screen transition-colors duration-300 font-sans ${isDark ? 'bg-black text-white' : 'bg-gray-50 text-gray-900'}`}>
-      <div className="container mx-auto max-w-[1200px] p-3 sm:p-6 pb-24 relative z-10">
+      <div className="container mx-auto max-w-[1200px] xl:max-w-[1720px] p-3 sm:p-6 pb-24 relative z-10">
         
         {/* Header Actions: Anleitung/Tour & Theme Toggle */}
         <div className="flex items-center justify-end gap-2 mb-2">
@@ -1233,7 +1233,8 @@ const App: React.FC = () => {
         </header>
 
         <main className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
-            <div className="md:col-span-5 lg:col-span-5 flex flex-col gap-6">
+            <div className="md:col-span-5 xl:col-span-7 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div className="xl:col-span-6 flex flex-col gap-6">
                 <section className={`p-6 rounded-2xl border shadow-xl ${isDark ? 'bg-gray-900/50 border-white/5' : 'bg-white border-gray-200'}`}>
                     <ImageUploader 
                         onImagesSelect={handleImagesSelect} 
@@ -1475,8 +1476,11 @@ const App: React.FC = () => {
                             </button>
                         </div>
                     </div>
-                    
-                    {/* Preset Selection Area */}
+                </section>
+              </div>
+
+                {/* Preset Selection Area */}
+                <section className={`xl:col-span-6 p-6 rounded-2xl border shadow-xl space-y-6 ${isDark ? 'bg-gray-900/50 border-white/5' : 'bg-white border-gray-200'}`}>
                     <div className="flex flex-col gap-3">
                          <div className="flex items-center justify-between">
                             <label className={`text-[10px] font-black uppercase tracking-widest opacity-50`}>Style wählen</label>
@@ -1771,7 +1775,7 @@ const App: React.FC = () => {
                 </section>
             </div>
 
-            <div className="md:col-span-7 lg:col-span-7 flex flex-col min-h-screen">
+            <div className="md:col-span-7 xl:col-span-5 flex flex-col xl:sticky xl:top-6">
                 <div className={`flex-grow rounded-2xl p-6 border shadow-2xl flex flex-col min-h-[500px] ${isDark ? 'bg-gray-900/30 border-white/5' : 'bg-white border-gray-200'}`}>
                     <ResultDisplay 
                         results={results} 
