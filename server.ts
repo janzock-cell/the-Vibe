@@ -276,6 +276,20 @@ ${photorealismDirective}`;
         return extractFromResponse(response);
       };
 
+      const isBillingExhaustedError = (err: any): boolean => {
+        const msg = String(err?.message || '');
+        const status = err?.status ?? err?.statusCode ?? err?.code;
+        return status === 402 || msg.includes('402') || msg.includes('RESOURCE_EXHAUSTED');
+      };
+
+      const throwBillingError = (): never => {
+        const billingErr: any = new Error(
+          "Google AI Studio Guthaben aufgebraucht (HTTP 402 / RESOURCE_EXHAUSTED). Bitte Prepaid-Guthaben unter https://ai.studio/projects aufladen."
+        );
+        billingErr.statusCode = 402;
+        throw billingErr;
+      };
+
       // Step 1: Try flagship model up to 2 times with a short pause if rate-limited
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
@@ -293,6 +307,7 @@ ${photorealismDirective}`;
             break;
           }
         } catch (attemptErr: any) {
+          if (isBillingExhaustedError(attemptErr)) throwBillingError();
           console.warn(`[gemini-3.1-flash-image] Versuch ${attempt} fehlgeschlagen:`, attemptErr?.message || attemptErr);
         }
       }
@@ -309,6 +324,7 @@ ${photorealismDirective}`;
             successfulModelName = 'gemini-3.1-flash-lite-image';
           }
         } catch (liteErr: any) {
+          if (isBillingExhaustedError(liteErr)) throwBillingError();
           console.warn(`[gemini-3.1-flash-lite-image] Fallback fehlgeschlagen:`, liteErr?.message || liteErr);
         }
       }
@@ -368,7 +384,8 @@ ${photorealismDirective}`;
       });
     } catch (err: any) {
       console.error("Fehler in /api/edit-image:", err);
-      return res.status(500).json({ error: err.message || "Fehler bei der Bildgenerierung." });
+      const statusCode = err?.statusCode === 402 ? 402 : 500;
+      return res.status(statusCode).json({ error: err.message || "Fehler bei der Bildgenerierung." });
     }
   });
 

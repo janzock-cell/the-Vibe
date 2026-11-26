@@ -82,5 +82,5 @@
 ## 5. Betriebsnotizen & Nächste Schritte
 
 - **Paket-Manager:** Veraltete `bun.lock` entfernt (Backup gesichert); `npm` mit [package-lock.json](../package-lock.json) ist alleiniger Paket-Manager.
-- **Hinweis zu `HTTP 402 (RESOURCE_EXHAUSTED)` bei Google AI Studio:** Bedeutet aufgebrauchtes Prepaid-Guthaben unter `https://ai.studio/projects`. In [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) (Zeilen 236–301) und [server.ts](../server.ts) wird `HTTP 402` aktuell noch abgefangen und im UI als generische Meldung (*„Bitte versuche es mit einem leicht angepassten Prompt“*) angezeigt.
+- **Hinweis zu `HTTP 402 (RESOURCE_EXHAUSTED)` bei Google AI Studio:** Bedeutet aufgebrauchtes Prepaid-Guthaben unter `https://ai.studio/projects`. In [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) wird `HTTP 402` / `RESOURCE_EXHAUSTED` nun direkt abgefangen, bricht Fallbacks/Retries ab und liefert HTTP `402` mit eindeutigem Auflade-Hinweis ans UI.
 - **Aktueller Stand:** Guthaben am 26.11.2026 wieder aufgefüllt (`HTTP 200 OK` verifiziert); Live-Stand `6b076af611d003a2f1492429` ist aktiv für Markus' Praxistests.

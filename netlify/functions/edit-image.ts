@@ -223,6 +223,20 @@ ${photorealismDirective}`;
       return extractFromResponse(response);
     };
 
+    const isBillingExhaustedError = (err: any): boolean => {
+      const msg = String(err?.message || '');
+      const status = err?.status ?? err?.statusCode ?? err?.code;
+      return status === 402 || msg.includes('402') || msg.includes('RESOURCE_EXHAUSTED');
+    };
+
+    const throwBillingError = (): never => {
+      const billingErr: any = new Error(
+        "Google AI Studio Guthaben aufgebraucht (HTTP 402 / RESOURCE_EXHAUSTED). Bitte Prepaid-Guthaben unter https://ai.studio/projects aufladen."
+      );
+      billingErr.statusCode = 402;
+      throw billingErr;
+    };
+
     // Stufe 1: Schnelles Hauptmodell gemini-3.1-flash-image (2K)
     try {
       console.log(`[The Vibe 2K] Hauptversuch mit gemini-3.1-flash-image (2K)...`);
@@ -234,6 +248,7 @@ ${photorealismDirective}`;
         successfulModelName = 'gemini-3.1-flash-image';
       }
     } catch (err: any) {
+      if (isBillingExhaustedError(err)) throwBillingError();
       console.warn(`[gemini-3.1-flash-image] Fehlgeschlagen:`, err?.message || err);
       // Stiller Auto-Retry bei 503 / UNAVAILABLE / Auslastungsspitzen von Google
       const isTransient = err?.message?.includes('503') || 
@@ -252,6 +267,7 @@ ${photorealismDirective}`;
             successfulModelName = 'gemini-3.1-flash-image';
           }
         } catch (retryErr: any) {
+          if (isBillingExhaustedError(retryErr)) throwBillingError();
           console.warn(`[gemini-3.1-flash-image] Auto-Retry ebenfalls fehlgeschlagen:`, retryErr?.message || retryErr);
         }
       }
@@ -269,6 +285,7 @@ ${photorealismDirective}`;
           successfulModelName = 'gemini-3.1-flash-lite-image';
         }
       } catch (err: any) {
+        if (isBillingExhaustedError(err)) throwBillingError();
         console.warn(`[gemini-3.1-flash-lite-image] Fallback fehlgeschlagen:`, err?.message || err);
       }
     }
@@ -313,8 +330,9 @@ ${photorealismDirective}`;
     };
   } catch (err: any) {
     console.error("Fehler in edit-image:", err);
+    const statusCode = err?.statusCode === 402 ? 402 : 500;
     return {
-      statusCode: 500,
+      statusCode,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
       body: JSON.stringify({ error: err.message || "Fehler bei der Bildgenerierung." }),
     };
