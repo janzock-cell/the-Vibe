@@ -26,7 +26,7 @@ const TOUR_STEPS: TourStep[] = [
       'Einzelfoto: Perfekt für Studio-Porträts und Stylings.',
       'Zwei Fotos: Kombiniert ein Porträt (Kopf) mit einem Körperbild (Pose, Outfit, Statur).'
     ],
-    tip: '💡 Tipp: Ein klares, scharfes Foto mit frontalem Blickkontakt erzielt die höchste Ähnlichkeit (98–100%).'
+    tip: '💡 Tipp: Ein klares, scharfes Foto mit frontalem Blickkontakt erzielt die höchste Ähnlichkeit.'
   },
   {
     badge: 'Schritt 2 von 5',
@@ -38,7 +38,7 @@ const TOUR_STEPS: TourStep[] = [
       '[ 🧍 Körper ]: Markiert die Körperpose und Statur (z. B. am Motorrad oder im Anzug).',
       '[ ⇄ Rollen tauschen ]: Vertauscht Kopf und Körper mit einem Klick.'
     ],
-    tip: '💡 Tipp: Im Modus [ 👤+🧍 KOMBINIERT ] verschmilzt die KI den echten Kopf mit der Körper-Referenz.'
+    tip: '💡 Tipp: Im Modus [ 👤+🧍 FUSION ] verschmilzt die KI den echten Kopf mit der Körper-Referenz.'
   },
   {
     badge: 'Schritt 3 von 5',
@@ -58,6 +58,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Style & Vision festlegen',
     description: 'Wähle aus über 50 kuratierten Studio-Presets oder formuliere deine eigene Vision.',
     bullets: [
+      'Arbeits-Modus & Outfit: Wähle KOPF-LOCK, FREIE POSE & SZENE oder NUR HINTERGRUND sowie SZENE-OUTFIT vs. ORIGINAL-KLEIDUNG.',
       'Top-Presets: Blut an der Braut, Urban Courtyard, Orient-Teppich Mercedes u.v.m.',
       'Eigener Prompt: Beschreibe das Motiv in 1–2 einfachen Sätzen.',
       '✨ Verbessere Prompt: Optimiert deinen Text automatisch ohne überladene Keyword-Listen.'
@@ -70,7 +71,7 @@ const TOUR_STEPS: TourStep[] = [
     title: 'Produktion & Qualitätsprüfung',
     description: 'Klicke auf START PRODUCTION und erlebe High-End-Porträt-Qualität.',
     bullets: [
-      '85mm Teleobjektiv-Optik: Natürliche Proportionen ohne Weitwinkel-Verzerrung.',
+      '50mm Normalbrennweite (Sicht des menschlichen Auges): Natürliche Proportionen ohne Weitwinkel-Verzerrung.',
       'Vorher-Nachher-Slider: Schiebe den Regler für den direkten Qualitätsvergleich.',
       '🔍 Lupe: Zoome tief in Augen, Lippenkonturen, Lachfalten und echte Poren hinein.'
     ],
