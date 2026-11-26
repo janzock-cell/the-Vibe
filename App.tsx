@@ -1488,7 +1488,7 @@ const App: React.FC = () => {
                          </div>
 
                           {/* Kategorie-Filterleiste */}
-                          <div className="flex gap-1.5 overflow-x-auto pb-2.5 pt-0.5 custom-scrollbar touch-pan-x">
+                          <div className="flex gap-1.5 overflow-x-auto xl:flex-wrap xl:overflow-x-visible pb-2.5 pt-0.5 custom-scrollbar touch-pan-x">
                              {categories.map((cat) => {
                                  const isSelected = selectedCategory === cat;
                                  return (
@@ -1535,40 +1535,6 @@ const App: React.FC = () => {
                              ))}
                           </div>
                      </div>
-
-                    {/* Motion Effects Section */}
-                    <div className="flex flex-col gap-2.5">
-                        <div className="flex items-center justify-between">
-                            <label className={`text-[10px] font-black uppercase tracking-widest opacity-50`}>Motion-Effekte (Video)</label>
-                            {motionEffect && (
-                                <button 
-                                    onClick={() => { setMotionEffect(null); setPrompt(''); }}
-                                    className="text-[9px] font-black uppercase tracking-wider text-pink-400 hover:text-pink-300"
-                                >
-                                    ✕ Effekt abwählen
-                                </button>
-                            )}
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                            {Object.entries(MOTION_EFFECTS).map(([key, item]) => {
-                                const isSelected = motionEffect === key;
-                                return (
-                                    <button
-                                        key={key}
-                                        onClick={() => handleMotionEffectSelect(key as keyof typeof MOTION_EFFECTS)}
-                                        className={`p-3 rounded-xl border text-left transition-all hover:scale-[1.02] active:scale-95 flex items-center gap-3
-                                            ${isSelected 
-                                                ? 'bg-purple-600/20 border-purple-400 text-purple-200 ring-1 ring-purple-500/50 shadow-md' 
-                                                : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:border-white/20' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')}
-                                        `}
-                                    >
-                                        <span className="text-xl">{item.icon}</span>
-                                        <span className="text-[10px] font-black uppercase leading-tight">{item.name}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
 
                     <div className="flex flex-col gap-2.5">
                         <div className="flex items-center justify-between flex-wrap gap-2">
