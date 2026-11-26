@@ -14,8 +14,6 @@ export interface BiometricProfile {
   estimatedKelvin: number;
   averageLuminance: number;
   textureDensity: 'fine' | 'medium' | 'high';
-  isEyesClosed: boolean;
-  isMouthClosed: boolean;
 }
 
 export interface MasterFaceAnchor {
@@ -30,36 +28,36 @@ export class CleanPipelineEngine {
   private activeAnchor: MasterFaceAnchor | null = null;
 
   /**
-   * Säule 1: Analysiert das Originalfoto und verankert das Gesicht biometrisch.
+   * Analysiert das Originalfoto (Farbtemperatur & Luminanz) auf einem kompakten Analyse-Canvas.
    */
   public async createMasterAnchor(imageInput: HTMLImageElement | string): Promise<MasterFaceAnchor> {
     const img = typeof imageInput === 'string' ? await this.loadImage(imageInput) : imageInput;
 
-    const width = img.naturalWidth || img.width;
-    const height = img.naturalHeight || img.height;
+    const origWidth = img.naturalWidth || img.width;
+    const origHeight = img.naturalHeight || img.height;
 
-    // Offscreen Canvas für Analyse & Schärfesicherung
+    const maxAnalyzeDim = 256;
+    const scale = Math.min(1, maxAnalyzeDim / Math.max(origWidth, origHeight));
+    const width = Math.max(1, Math.round(origWidth * scale));
+    const height = Math.max(1, Math.round(origHeight * scale));
+
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
     if (!ctx) {
-      throw new Error("Canvas Context konnte für den Biometrie-Anker nicht initialisiert werden.");
+      throw new Error("Canvas Context konnte für die Licht-Analyse nicht initialisiert werden.");
     }
 
     ctx.drawImage(img, 0, 0, width, height);
 
-    // Biometrische Farbtemperatur & Luminanz-Messung
     const profile = this.analyzeBiometricProfile(ctx, width, height);
 
-    // Unkomprimierte Übergabe für absolute Porentreue
-    const anchorDataUrl = canvas.toDataURL('image/png');
-
     this.activeAnchor = {
-      anchorDataUrl,
-      width,
-      height,
+      anchorDataUrl: '',
+      width: origWidth,
+      height: origHeight,
       biometricProfile: profile,
       lockedAtTimestamp: Date.now(),
     };
@@ -72,36 +70,18 @@ export class CleanPipelineEngine {
   }
 
   /**
-   * Erzeugt die millimetergenaue Prompt-Direktive für das Backend basierend auf dem Anker.
+   * Erzeugt eine kompakte, merkmalsneutrale Licht-Kalibrierung auf Basis gemessener Werte.
    */
   public buildAnchorDirectives(anchor: MasterFaceAnchor): string {
-    const { biometricProfile } = anchor;
-    const directives: string[] = [];
-
-    directives.push(
-      "BIOMETRISCHER MEISTER-ANKER & IDENTITÄTS-LOCK:",
-      "- Bild 1 ist das unveränderliche Identitäts-Original. Alle geometrischen Knochenpunkte (Kiefer, Augenhöhlen, Nasenbein, Lippenbogen) sind starr verankert.",
-      "- MIKROMIMIK & BLICK: Der authentische Blick und die Mimik der Person werden unverändert beibehalten. Entspannte, natürliche Lider (keine künstlich aufgerissenen oder aggressiven Augen).",
-      "- NASE & MUND: Schmale, feine Nasenkontur 1:1 wie im Original erhalten. Feine, natürliche Lippenstärke in originaler Kontur.",
-      "- MUND-LOCK ULTRA: Die Lippenform des Originalfotos exakt erhalten. Lippen bleiben absolut natürlich geschlossen, niemals künstlich öffnen oder Zähne erfinden.",
-      "- HAUT & MERKMALE: Niemals ungefragte Tattoos, Narben oder fremde Hautmuster auf Armen oder Händen hinzudichten. Die Haut bleibt rein, wenn im Gesichtsfoto keine Tattoos zu sehen sind.",
-      "- ANTI-VERDECKUNG: Niemals Sonnenbrillen aufsetzen, Augenpartie muss zu 100% unverdeckt und gestochen scharf bleiben.",
-      "- ANTI-AGING: Das biologische Alter exakt erhalten. Keine Altersflecken oder fremden Bärte hinzudichten.",
-      `- LICHT-KALIBRIERUNG: Ursprüngliche Farbtemperatur ca. ${biometricProfile.estimatedKelvin}K. Szenenlicht muss sich physikalisch weich um diese Haut legen, ohne Poren zu überstrahlen.`
-    );
-
-    if (biometricProfile.isEyesClosed) {
-      directives.push("- AUGEN-LOCK: Die Augen sind geschlossen und MÜSSEN im Zielbild geschlossen bleiben (wie beim Unterwasser-Porträt).");
-    }
-
-    return directives.join("\n");
+    const { estimatedKelvin, averageLuminance } = anchor.biometricProfile;
+    return `[OPTISCHE LICHT-REFERENZ ORIGINALFOTO: Farbtemperatur ca. ${estimatedKelvin}K, Luminanz ${Math.round(averageLuminance)}/255]`;
   }
 
   private analyzeBiometricProfile(ctx: CanvasRenderingContext2D, width: number, height: number): BiometricProfile {
     try {
       // Zentralen Gesichts-Bereich sampeln
-      const sampleW = Math.floor(width * 0.4);
-      const sampleH = Math.floor(height * 0.4);
+      const sampleW = Math.max(1, Math.floor(width * 0.4));
+      const sampleH = Math.max(1, Math.floor(height * 0.4));
       const startX = Math.floor(width * 0.3);
       const startY = Math.floor(height * 0.25);
 
@@ -136,16 +116,12 @@ export class CleanPipelineEngine {
         estimatedKelvin,
         averageLuminance,
         textureDensity: 'high',
-        isEyesClosed: false,
-        isMouthClosed: true,
       };
     } catch {
       return {
         estimatedKelvin: 5500,
         averageLuminance: 128,
         textureDensity: 'high',
-        isEyesClosed: false,
-        isMouthClosed: true,
       };
     }
   }

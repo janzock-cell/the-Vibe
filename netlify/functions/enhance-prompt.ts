@@ -50,20 +50,12 @@ export const handler: Handler = async (event) => {
     const { prompt = "", mode = "creative" } = JSON.parse(event.body || "{}");
     const ai = getAiClient();
 
-    // 1. Bestehende Sicherheitsblöcke erfassen
-    const mouthLockMatch = prompt.match(/👄\s*MOUTH_LOCK:[^\n]+/i);
-    const identityShieldMatch = prompt.match(/IDENTITY_SHIELD:[^\n]+/i);
-    const negativePromptMatch = prompt.match(/NEGATIVE PROMPT:[^\n]+/i);
-
-    const hasMouthLock = Boolean(mouthLockMatch);
-    const hasIdentityShield = Boolean(identityShieldMatch);
-    const hasNegativePrompt = Boolean(negativePromptMatch);
-
-    // Kern-Prompt für den Veredeler isolieren
-    let corePrompt = prompt
-      .replace(/👄\s*MOUTH_LOCK:[^\n]+/gi, '')
-      .replace(/IDENTITY_SHIELD:[^\n]+/gi, '')
-      .replace(/NEGATIVE PROMPT:[^\n]+/gi, '')
+    // Kern-Prompt für den Veredeler isolieren (alte Schutz-Header & Midjourney-Flags entfernen)
+    const corePrompt = prompt
+      .replace(/👄\s*MOUTH_LOCK:[^\n]*\n?/gi, '')
+      .replace(/IDENTITY_SHIELD:[^\n]*\n?/gi, '')
+      .replace(/\n?NEGATIVE PROMPT:[^\n]*/gi, '')
+      .replace(/\s*--(?:ar|v|q|stylize|style)\s+\S+/gi, '')
       .trim();
 
     const systemInstruction = `Du bist ein präziser Prompt-Editor für professionelle Bildbearbeitung mit absolutem Fokus auf Personen- und Gesichtsidentität.
@@ -105,29 +97,10 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
       enhancedText = `Porträt der Person aus dem Referenzbild: ${enhancedText}`;
     }
 
-    // Sicherheits-Schilder voranstellen
-    const prefixParts: string[] = [];
-    if (hasMouthLock) {
-      prefixParts.push(mouthLockMatch![0].trim());
-    } else {
-      prefixParts.push("👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.");
-    }
-
-    if (hasIdentityShield) {
-      prefixParts.push(identityShieldMatch![0].trim());
-    } else {
-      prefixParts.push("IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.");
-    }
-
-    let finalResult = `${prefixParts.join('\n')}\n${enhancedText}`;
-    if (hasNegativePrompt) {
-      finalResult += `\n${negativePromptMatch![0].trim()}`;
-    }
-
     return {
       statusCode: 200,
       headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-      body: JSON.stringify({ enhancedPrompt: finalResult }),
+      body: JSON.stringify({ enhancedPrompt: enhancedText }),
     };
   } catch (err: any) {
     console.error("Fehler in enhance-prompt:", err);

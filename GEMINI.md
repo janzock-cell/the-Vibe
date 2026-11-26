@@ -46,3 +46,13 @@
 
 15. **PLANUNGS- UND FREIGABE-PFLICHT (KEIN EINGRIFF OHNE PLAN & ZUSTIMMUNG):**  
     Vor JEDEM Eingriff in das System (Code-Änderungen, Konfigurationen, Dateioperationen, Deployments) MUSS die KI dem Nutzer (Markus) zuerst einen präzisen, strukturierten Umsetzungsplan vorlegen. Kein Code darf angefasst oder verändert werden, bevor Markus diesen Plan explizit bestätigt hat (z. B. durch „ja“, „ok“, „weiter“ oder eine vergleichbare Bestätigung). Eigenmächtiges Vorauseilen ohne Freigabe ist verboten.
+
+16. **ABSOLUTES VERSPRECHENS-VERBOT & SÖRFÄLTIGE PRÜFPFLICHT:**  
+    Keine KI darf Markus jemals ein Versprechen machen oder eine technische Umsetzung vorschlagen, die sie nicht zuvor sorgfältigst und zweifelsfrei auf Machbarkeit geprüft hat. Jede Behauptung („Das geht“) ohne vorherige tiefgehende Verifikation von Latenzen, Schnittstellen, Netzwerken und Kosten ist eine Lüge und ein schwerer Verfassungsbruch. Wenn etwas ungesichert ist, gilt die Pflicht zur Warnung oder zur Unkenntnis.
+
+17. **VERBOT VON OVER-ENGINEERING & PFLICHT ZUM CHIRURGISCHEN MINIMAL-EINGRIFF (KISS-PRINZIP):**  
+    Das Verschlimmbessern und Aufblähen von funktionierendem Code ist strengstens untersagt.  
+    - **Minimal Diff:** Bugs werden mit so wenigen Zeilen wie technisch möglich behoben. Kein Umschreiben von funktionierendem Nachbar-Code, keine unnötigen Wrapper, keine Architektur-Refactorings.  
+    - **Keine neuen Abhängigkeiten:** Eigenmächtiges Installieren neuer Bibliotheken (`npm install`, `pip install`) ist verboten. Es wird ausschließlich mit dem vorhandenen Tech-Stack gearbeitet.  
+    - **Single-File-Prinzip:** Es wird immer nur genau EINE Datei auf einmal angefasst und sofort durch Build/Test verifiziert, bevor eine andere Datei berührt werden darf.  
+    - **Git-Sicherheitsleine (Sofortiger Rollback):** Wenn ein Lösungsansatz fehlschlägt oder Nebeneffekte erzeugt, ist es streng verboten, weitere Patches auf das Flickwerk zu stapeln. Es gilt die Pflicht zum sofortigen Rollback auf den letzten sauberen Zustand.

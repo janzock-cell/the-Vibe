@@ -188,6 +188,8 @@ export const enhancePrompt = async (
 
 import { cleanPipeline } from './cleanPipelineEngine';
 
+export type GenerationMode = 'head_lock' | 'free_pose' | 'background_only';
+
 export interface ReferenceImageInput {
   fileOrUrl: File | string;
   role?: 'portrait' | 'fullbody' | 'general';
@@ -198,6 +200,8 @@ export interface EditImageOptions {
   keepIdentity: boolean;
   bodyType?: string;
   hasTattoos?: boolean;
+  generationMode?: GenerationMode;
+  aspectRatio?: string;
 }
 
 export const editImage = async (
@@ -207,18 +211,25 @@ export const editImage = async (
 ): Promise<string> => {
   let effectivePrompt = prompt;
 
-  if (options.keepIdentity) {
+  if (options.keepIdentity && options.generationMode !== 'background_only') {
+    let createdObjectUrl: string | null = null;
     try {
       const primaryItem = Array.isArray(imageInput) 
         ? (imageInput.find(img => (typeof img === 'object' && 'role' in img && img.role === 'portrait')) || imageInput[0])
         : imageInput;
       const fileOrUrl = (typeof primaryItem === 'object' && 'fileOrUrl' in primaryItem) ? primaryItem.fileOrUrl : primaryItem;
-      const url = typeof fileOrUrl === 'string' ? fileOrUrl : URL.createObjectURL(fileOrUrl);
+      const url = typeof fileOrUrl === 'string'
+        ? fileOrUrl
+        : (createdObjectUrl = URL.createObjectURL(fileOrUrl));
       const anchor = await cleanPipeline.createMasterAnchor(url);
       const directives = cleanPipeline.buildAnchorDirectives(anchor);
       effectivePrompt = `${directives}\n\n${prompt}`;
     } catch (e) {
       console.warn("[cleanPipeline] Master Anchor Info:", e);
+    } finally {
+      if (createdObjectUrl) {
+        URL.revokeObjectURL(createdObjectUrl);
+      }
     }
   }
 

@@ -110,7 +110,7 @@ const CropModal: React.FC<CropModalProps> = ({ imageToCrop, onClose, onCropSave 
                     <span className="text-[8px] font-bold px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">Kopf nah</span>
                   </div>
                   <p className="text-[9px] text-purple-300/80 leading-tight truncate">
-                    Gesicht nah heranholen für 98% Identität
+                    Gesicht nah heranholen für höchste Identität
                   </p>
                 </div>
               </div>

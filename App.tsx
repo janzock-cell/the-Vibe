@@ -11,7 +11,7 @@ import MakeupPanel, { MakeupState } from './components/MakeupPanel';
 import SceneConfigurationPanel, { FRAMING_OPTIONS, BODY_TYPE_PRESETS } from './components/SceneConfigurationPanel';
 import OnboardingTour from './components/OnboardingTour';
 import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService';
-import type { ReferenceImageInput } from './services/geminiService';
+import type { ReferenceImageInput, GenerationMode } from './services/geminiService';
 import type { BatchResult, GenerationVersion, SceneFraming } from './types';
 
 const STUDIO_PRESETS: Record<string, { name: string, prompt: string, icon: string }[]> = {
@@ -29,7 +29,7 @@ NEGATIVE PROMPT: distorted face, different clothing, different car design, missi
           icon: "💐",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Die Person auf dem Originalfoto mit weiß getönten Haaren, sitzend in einem Auto das über und über mit bunten frischen Blumen und Ranken gefüllt ist, Kunst von Rinko Kawauchi, im Stil der naturalistischen Posen, Ferien-Daddycore, jugendliche Energie, eine coole Expression, Körperverlängerungen, Blumen am Himmel, analoger Film, Super Detail, Verträumte Lofifotografie, bunt, mit Blumen und Weinstücken bedeckt, Innenansicht, gedreht auf Fujifilm XT4 --q 2 --v 5 --ar 3:4
+Die Person auf dem Originalfoto mit ihrer originalen Haarfarbe und Frisur, entspannt sitzend im Inneren eines Vintage-Autos, das über und über mit bunten frischen Blumen und grünen Ranken gefüllt ist. Natürliche, ungestellte Pose im Stil von Rinko Kawauchi, verträumte analoge Lofi-Fotografie auf Fujifilm XT4, weiches Tageslicht, reiche Blumendetails im Vorder- und Hintergrund.
 NEGATIVE PROMPT: smile, modern plain car, plastic flowers, cartoon, CGI, distorted anatomy, blurry face, face mismatch`
         },
 
@@ -70,7 +70,7 @@ NEGATIVE PROMPT: smile, oversaturated colors, harsh lighting, extra limbs, defor
           icon: "🦋",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-High-fashion fine-art editorial portrait of the person from the photo transformed into an ethereal, alabaster-like porcelain aesthetic. Swarms of delicate, three-dimensional translucent white butterflies cling to their neck, shoulders, and chest, organically blending into a sculptural couture garment, with several butterflies taking flight and suspended in mid-air around the head. Minimalist light grey studio background, ultra-soft diffused ambient lighting with no harsh shadows. Ethereal, dreamlike mood, razor-sharp focus on skin texture, eyelashes, and fragile butterfly wings, shot on 85mm f/2.0.
+High-fashion fine-art editorial portrait of the person from the photo keeping their natural skin tone, original hair color, and exact hairstyle. Swarms of delicate, three-dimensional translucent white butterflies rest gracefully around the neck, shoulders, and chest, blending into an elegant white sculptural couture garment, with several butterflies taking flight in mid-air. Minimalist light grey studio background, ultra-soft diffused studio lighting, razor-sharp focus on natural skin pores, eyelashes, and fragile butterfly wings, shot on 85mm f/2.0.
 NEGATIVE PROMPT: colorful butterflies, insect infestation, gross, horror, smile, cartoon, CGI, blurry`
         },
         {
@@ -120,7 +120,7 @@ NEGATIVE PROMPT: smile, teeth, faded colors, casual clothing, messy background, 
           icon: "📐",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-high-resolution photograph, woman, Die Person auf dem Originalfoto, stunning use of shadows, in the syle of crisp lines and forms, sharp facial features preserved 1:1, UHD, shot on a Sony A7III --ar 1:2 --style raw --stylize 250
+High-resolution studio photograph of the person from the original photo, dramatic interplay of geometric light and shadow, crisp lines and forms, sharp facial features and original hair preserved 1:1, UHD, shot on Sony A7III.
 NEGATIVE PROMPT: smile, soft features, beauty filter, plastic skin, cartoon, CGI, distorted hands, extra fingers, face mismatch`
         },
         {
@@ -136,7 +136,7 @@ NEGATIVE PROMPT: smile, flat lighting, bright daylight, cartoon, blurry, low res
           icon: "🩸",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Ultra-realistic dark avant-garde horror couture fashion editorial featuring the person from the reference photo. She wears a lavish, distressed Victorian wedding gown made of antique ivory lace, silk and embroidered tulle, adorned with delicate crystal beading. Fine, artistic arterial crimson blood splatters stain the bodice and neckline in a high-fashion aesthetic. A sheer, torn lace veil frames her face, with loose strands of hair clinging to her cheekbones. Moody chiaroscuro studio lighting, pale porcelain skin, intense piercing gaze directly into the camera. Shot on 85mm f/1.4 with shallow depth of field, dark decaying cathedral background fading into soft shadow. Cinematic, poetic, haunting luxury editorial portrait.
+Ultra-realistic dark avant-garde horror couture fashion editorial featuring the person from the reference photo. She wears a lavish, distressed Victorian wedding gown made of antique ivory lace, silk and embroidered tulle, adorned with delicate crystal beading. Fine, artistic arterial crimson blood splatters stain the bodice and neckline in a high-fashion aesthetic. A sheer, torn lace veil frames her face, with loose strands of hair clinging to her cheekbones. Moody chiaroscuro studio lighting, natural skin tone and original hair preserved, intense piercing gaze directly into the camera. Shot on 85mm f/1.4 with shallow depth of field, dark decaying cathedral background fading into soft shadow. Cinematic, poetic, haunting luxury editorial portrait.
 NEGATIVE PROMPT: cheap halloween costume, zombie, gore, smile, cartoon, CGI, deformed face`
         },
         {
@@ -202,7 +202,7 @@ NEGATIVE PROMPT: color, smile, plastic skin, distorted limbs, blurry face, carto
           icon: "❄️",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Cinematic luxury alpine editorial photograph of the person from the photo crouched low in deep powdery white snow. Wearing a heavyweight black ribbed knit sweater, dark grey technical cargo trousers, and black snow boots, with clear open eyes looking forward. Holding the thin leather reins of a magnificent, muscular black Friesian horse standing proudly behind them. In the background, towering snow-capped alpine mountain peaks rise beneath a crisp azure winter sky, with light, glistening snowflakes drifting gently through the air. Crisp high-dynamic-range lighting, detailed sweater yarn and horse coat textures, 85mm f/2.2 telephoto lens.
+Cinematic luxury alpine editorial photograph of the person from the photo standing upright and poised in powdery white snow beside a magnificent black Friesian horse, framed from mid-thigh up so the face remains large, clear, and detailed. Wearing a heavyweight black ribbed knit sweater and dark winter trousers, holding thin leather reins casually in one hand, natural upright head posture with clear open eyes looking directly into the camera. Snow-capped alpine mountain peaks in the softly blurred background under a crisp winter sky, natural 50mm human-eye portrait lens, detailed knitwear and horse coat textures.
 NEGATIVE PROMPT: summer, green grass, smile, distorted horse, cartoon, blurry, low resolution`
         },
         {
@@ -406,7 +406,7 @@ NEGATIVE PROMPT: cartoon, comic, smile, distorted animal, blurry face`
           icon: "⛰️",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Abenteurer-Porträt auf einer Klippe über einem atemberaubenden norwegischen Fjord. Warmer Wollpullover, windzerzaustes Haar, neblige Berggipfel im Hintergrund, kühles nordisches Licht, weite Schärfentiefe, authentische Gesichtszüge.
+Abenteurer-Porträt auf einer Klippe über einem beeindruckenden norwegischen Fjord. Warmer skandinavischer Wollpullover, originale Frisur und Haarfarbe 1:1 erhalten, neblige Berggipfel und tiefblaues Fjordwasser im sanft unscharfen Hintergrund, klares nordisches Tageslicht, aufgenommen mit verzerrungsfreier 50mm-Normalbrennweite auf Augenhöhe, aufrechte Kopfhaltung und direkter frontaler Blick in die Kamera.
 NEGATIVE PROMPT: smile, tropical beach, cartoon, CGI, fake mountains`
         }
     ],
@@ -458,6 +458,25 @@ NEGATIVE PROMPT: smile, tropical beach, cartoon, CGI, fake mountains`
         }
     ]
 };
+
+const sanitizeVisiblePresetPrompt = (raw: string): string =>
+  raw
+    .replace(/👄\s*MOUTH_LOCK:[^\n]*\n?/gi, '')
+    .replace(/IDENTITY_SHIELD:[^\n]*\n?/gi, '')
+    .replace(/\n?NEGATIVE PROMPT:[^\n]*/gi, '')
+    .replace(/\s*--(?:ar|v|q|stylize|style)\s+\S+/gi, '')
+    .replace(/\bultra-wide\s+24mm\b/gi, '50mm')
+    .replace(/\b(?:24|28|35)mm\b/gi, '50mm')
+    .replace(/\bwide-angle\b/gi, '50mm natural perspective')
+    .replace(/\bweite\s+schärfentiefe\b/gi, 'harmonische 50mm-Tiefenschärfe')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+Object.values(STUDIO_PRESETS).forEach((items) => {
+  items.forEach((item) => {
+    item.prompt = sanitizeVisiblePresetPrompt(item.prompt);
+  });
+});
 
 const MOTION_EFFECTS: Record<string, { name: string, prompt: string, icon: string, aspectRatio?: '16:9' | '9:16' }> = {
     "zoomIn": { name: "Sanftes Zoom (16:9)", icon: "🔍", prompt: "Die Kamera zoomt sanft in das Bild hinein.", aspectRatio: '16:9' },
@@ -553,13 +572,20 @@ const App: React.FC = () => {
     setFavorites(prev => prev.filter(f => f.id !== id));
   };
 
-  const [keepClothing, setKeepClothing] = useState<boolean>(true);
+  const [keepClothing, setKeepClothing] = useState<boolean>(false);
   const [faceSecurity, setFaceSecurity] = useState<boolean>(true);
+  const [generationMode, setGenerationMode] = useState<GenerationMode>('head_lock');
   const [multiImageMode, setMultiImageMode] = useState<'duo_portrait' | 'multi_ref' | 'individual'>('duo_portrait');
   const [sceneFraming, setSceneFraming] = useState<SceneFraming | null>(null);
   const [selectedBodyType, setSelectedBodyType] = useState<string>('original');
   const [customBodyType, setCustomBodyType] = useState<string>('');
   const [hasTattoos, setHasTattoos] = useState<boolean>(false);
+
+  const getEffectiveAspectRatio = (): string | undefined => {
+    if (generationMode === 'background_only') return undefined;
+    if (sceneFraming === 'ganzkoerper') return '9:16';
+    return '3:4';
+  };
 
   const getEffectiveBodyTypeInstruction = (): string | undefined => {
     if (selectedBodyType === 'custom') {
@@ -768,20 +794,25 @@ const App: React.FC = () => {
     const isDuoPortraitMode = multiImageMode === 'duo_portrait' && !motionEffect && images.length >= 2;
     const isMultiReferenceMode = multiImageMode === 'multi_ref' && !motionEffect && images.length >= 2;
 
+    const effectiveKeepClothing = generationMode === 'background_only' ? true : keepClothing;
+    const effectiveKeepIdentity = generationMode === 'background_only' ? true : faceSecurity;
+    const effectiveBodyType = generationMode === 'background_only' ? undefined : getEffectiveBodyTypeInstruction();
+    const effectiveAspectRatio = getEffectiveAspectRatio();
+
     if (isDuoPortraitMode) {
-      // DUO-PORTRÄT: 2 Top-Aufnahmen (Nah + Halbtotale) mit garantierter 98% Identität basierend auf dem zugeschnittenen Master-Porträt!
+      // DUO-PORTRÄT: 2 Top-Aufnahmen (Nah + Halbtotale) basierend auf dem Master-Porträt
       const portraitImg = images.find(img => img.role === 'portrait') || images[0];
 
       const resultsList: BatchResult[] = [
         {
           originalUrl: portraitImg.url,
-          originalFileName: `Aufnahme 1 (Close-Up / 98% Identität): ${portraitImg.name}`,
+          originalFileName: `Aufnahme 1 (Nahaufnahme / Close-Up): ${portraitImg.name}`,
           versions: [],
           currentVersionIndex: -1
         },
         {
           originalUrl: portraitImg.url,
-          originalFileName: `Aufnahme 2 (Halbtotale / 98% Identität): ${portraitImg.name}`,
+          originalFileName: `Aufnahme 2 (Halbtotale / Medium Shot): ${portraitImg.name}`,
           versions: [],
           currentVersionIndex: -1
         }
@@ -808,14 +839,16 @@ const App: React.FC = () => {
       }
 
       // Aufnahme 1: Close-Up Porträt
-      const promptCloseUp = `${baseFinalPrompt}. Framing & Optik: Enge Nahaufnahme (Tight Close-Up Portrait), gestochen scharfer Fokus auf Augen, Iris, Amorbogen-Lippenkontur und natürliche Hautporen, intimer Blickkontakt.`;
-      setProcessingStatus(`Generiere Aufnahme 1: Nahaufnahme mit 98% Identität (${portraitImg.name})...`);
+      const promptCloseUp = `${baseFinalPrompt}. Framing & Optik: Porträt-Nahaufnahme (Close-Up) mit natürlicher 50mm-Normalbrennweite (Sicht des menschlichen Auges, null Weitwinkel-Verzerrung), natürlich aufrechte gerade Kopfhaltung ohne Schiefhals, direkter frontaler Blickkontakt in die Kamera, exakte Augenform und geschlossener Mund unverändert wie im Original (DO NOT TOUCH THE FACE).`;
+      setProcessingStatus(`Generiere Aufnahme 1: Nahaufnahme / Close-Up (${portraitImg.name})...`);
       try {
         const content1 = await editImage(portraitImg.file || portraitImg.url, promptCloseUp, {
-          keepClothing,
-          keepIdentity: faceSecurity,
-          bodyType: getEffectiveBodyTypeInstruction(),
+          keepClothing: effectiveKeepClothing,
+          keepIdentity: effectiveKeepIdentity,
+          bodyType: effectiveBodyType,
           hasTattoos,
+          generationMode,
+          aspectRatio: effectiveAspectRatio,
         });
         resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[0].currentVersionIndex = 0;
@@ -828,14 +861,16 @@ const App: React.FC = () => {
       }
 
       // Aufnahme 2: Halbtotale / Medium Shot
-      const promptMedium = `${baseFinalPrompt}. Framing & Optik: Halbtotale (Medium Shot), zeigt die Person von Kopf bis Taille, harmonisch eingebettet in die Szene, natürliche Pose.`;
-      setProcessingStatus(`Generiere Aufnahme 2: Halbtotale mit 98% Identität (${portraitImg.name})...`);
+      const promptMedium = `${baseFinalPrompt}. Framing & Optik: Halbtotale (Medium Shot von Kopf bis Taille) mit natürlicher 50mm-Normalbrennweite (Sicht des menschlichen Auges, null Weitwinkel-Verzerrung), natürlich aufrechte gerade Kopfhaltung passend zum Körper (keine schiefe Kopfneigung!), direkter frontaler Blickkontakt in die Kamera, gestochen scharfe unveränderte Augenform und geschlossener Mund exakt wie im Original (DO NOT TOUCH THE FACE).`;
+      setProcessingStatus(`Generiere Aufnahme 2: Halbtotale / Medium Shot (${portraitImg.name})...`);
       try {
         const content2 = await editImage(portraitImg.file || portraitImg.url, promptMedium, {
-          keepClothing,
-          keepIdentity: faceSecurity,
-          bodyType: getEffectiveBodyTypeInstruction(),
+          keepClothing: effectiveKeepClothing,
+          keepIdentity: effectiveKeepIdentity,
+          bodyType: effectiveBodyType,
           hasTattoos,
+          generationMode,
+          aspectRatio: effectiveAspectRatio,
         });
         resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[1].currentVersionIndex = 0;
@@ -866,7 +901,7 @@ const App: React.FC = () => {
         },
         {
           originalUrl: portraitImg.url,
-          originalFileName: `Reines Master-Porträt: ${portraitImg.name} (~90%+ Identität)`,
+          originalFileName: `Reines Master-Porträt: ${portraitImg.name}`,
           versions: [],
           currentVersionIndex: -1
         }
@@ -896,10 +931,12 @@ const App: React.FC = () => {
       setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper/Statur (${bodyImg.name})...`);
       try {
         const content1 = await editImage(multiRefs, baseFinalPrompt, {
-          keepClothing,
-          keepIdentity: faceSecurity,
-          bodyType: getEffectiveBodyTypeInstruction(),
+          keepClothing: effectiveKeepClothing,
+          keepIdentity: effectiveKeepIdentity,
+          bodyType: effectiveBodyType,
           hasTattoos,
+          generationMode,
+          aspectRatio: effectiveAspectRatio,
         });
         resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[0].currentVersionIndex = 0;
@@ -911,14 +948,16 @@ const App: React.FC = () => {
         setResults([...resultsList]);
       }
 
-      // Bild 2: Reines Master-Porträt direkt auf dem Porträt-Foto (die bewährte 90%+ Methode!)
-      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue (~90%+)...`);
+      // Bild 2: Reines Master-Porträt direkt auf dem Porträt-Foto
+      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue...`);
       try {
         const content2 = await editImage(portraitImg.file || portraitImg.url, baseFinalPrompt, {
-          keepClothing,
-          keepIdentity: faceSecurity,
-          bodyType: getEffectiveBodyTypeInstruction(),
+          keepClothing: effectiveKeepClothing,
+          keepIdentity: effectiveKeepIdentity,
+          bodyType: effectiveBodyType,
           hasTattoos,
+          generationMode,
+          aspectRatio: effectiveAspectRatio,
         });
         resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[1].currentVersionIndex = 0;
@@ -1014,10 +1053,12 @@ const App: React.FC = () => {
               }
 
               const content = await editImage(inputPayload, finalPrompt, {
-                keepClothing,
-                keepIdentity: faceSecurity,
-                bodyType: getEffectiveBodyTypeInstruction(),
+                keepClothing: effectiveKeepClothing,
+                keepIdentity: effectiveKeepIdentity,
+                bodyType: effectiveBodyType,
                 hasTattoos,
+                generationMode,
+                aspectRatio: effectiveAspectRatio,
               });
               
               currentBatch[i].versions = [{ result: { type: 'image', content }, error: null, timestamp: Date.now(), feedback: null }];
@@ -1085,19 +1126,21 @@ const App: React.FC = () => {
       const chosenDirective = variationDirectives[Math.floor(Math.random() * variationDirectives.length)];
       const variationPrompt = prompt ? `${prompt}. ${chosenDirective}` : chosenDirective;
 
-      // Wenn Referenzbilder vorhanden sind, nutze IMMER die Original-Referenzen als Anker gegen Identitätsverlust
+      // Wenn Originalfotos vorhanden sind, IMMER die echten Originale als Anker gegen Identitätsverlust nutzen
       const inputToUse = images.length >= 2
         ? images.map((img, idx) => ({
             fileOrUrl: img.file || img.url,
             role: idx === 0 ? 'portrait' as const : (idx === 1 ? 'fullbody' as const : (img.role || 'general' as const))
           }))
-        : baseImage;
+        : (images.length === 1 ? (images[0].file || images[0].url) : baseImage);
 
       const newContent = await editImage(inputToUse, variationPrompt, {
-        keepClothing,
-        keepIdentity: faceSecurity,
-        bodyType: getEffectiveBodyTypeInstruction(),
+        keepClothing: generationMode === 'background_only' ? true : keepClothing,
+        keepIdentity: generationMode === 'background_only' ? true : faceSecurity,
+        bodyType: generationMode === 'background_only' ? undefined : getEffectiveBodyTypeInstruction(),
         hasTattoos,
+        generationMode,
+        aspectRatio: getEffectiveAspectRatio(),
       });
 
       const newVersion: GenerationVersion = {
@@ -1230,10 +1273,10 @@ const App: React.FC = () => {
                                 <span>👑</span>
                                 <span>DUO-PORTRÄT</span>
                               </div>
-                              <span className="text-[8px] px-1.5 py-0.5 rounded bg-pink-400/30 text-pink-200 font-black border border-pink-400/40">98% GARANTIE</span>
+                              <span className="text-[8px] px-1.5 py-0.5 rounded bg-pink-400/30 text-pink-200 font-black border border-pink-400/40">FOKUS</span>
                             </div>
                             <div className="text-[8px] opacity-90 leading-tight mt-1">
-                              2 Top-Aufnahmen (Nah + Halbtotale) mit 98% Gesichts-Treue
+                              2 Top-Aufnahmen (Nahaufnahme + Halbtotale) mit Master-Porträt
                             </div>
                           </button>
 
@@ -1280,6 +1323,129 @@ const App: React.FC = () => {
                 </section>
 
                 <section className={`p-6 rounded-2xl border shadow-xl space-y-6 ${isDark ? 'bg-gray-900/50 border-white/5' : 'bg-white border-gray-200'}`}>
+                    {/* 3-Button Arbeits-Modus Auswahl (Kopf-Lock / Freie Pose / Nur Hintergrund) */}
+                    <div className="flex flex-col gap-2.5">
+                      <label className="text-[10px] font-black uppercase tracking-widest opacity-60">
+                        Arbeits-Modus (Identität &amp; Szene)
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGenerationMode('head_lock');
+                            setFaceSecurity(true);
+                          }}
+                          className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                            generationMode === 'head_lock'
+                              ? 'bg-gradient-to-r from-blue-600/30 to-indigo-600/30 border-indigo-400 text-white shadow-lg ring-2 ring-indigo-500/40'
+                              : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                          }`}
+                        >
+                          <div className="text-[10px] font-black uppercase tracking-wide flex items-center gap-1.5">
+                            <span>🔒</span>
+                            <span>KOPF-LOCK</span>
+                          </div>
+                          <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                            Kopfhaltung &amp; Blick fixiert • Höchste Ähnlichkeit
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setGenerationMode('free_pose')}
+                          className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                            generationMode === 'free_pose'
+                              ? 'bg-gradient-to-r from-purple-600/30 to-pink-600/30 border-pink-400 text-white shadow-lg ring-2 ring-pink-500/40'
+                              : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                          }`}
+                        >
+                          <div className="text-[10px] font-black uppercase tracking-wide flex items-center gap-1.5">
+                            <span>🎬</span>
+                            <span>FREIE POSE &amp; SZENE</span>
+                          </div>
+                          <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                            Neue Posen, Drehung &amp; Ganzkörper erlauben
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGenerationMode('background_only');
+                            setFaceSecurity(true);
+                            setKeepClothing(true);
+                          }}
+                          className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                            generationMode === 'background_only'
+                              ? 'bg-gradient-to-r from-emerald-600/30 to-teal-600/30 border-emerald-400 text-white shadow-lg ring-2 ring-emerald-500/40'
+                              : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                          }`}
+                        >
+                          <div className="text-[10px] font-black uppercase tracking-wide flex items-center gap-1.5">
+                            <span>🖼️</span>
+                            <span>NUR HINTERGRUND</span>
+                          </div>
+                          <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                            Person, Kopf, Pose &amp; Kleidung unverändert
+                          </div>
+                        </button>
+                      </div>
+
+                      {generationMode === 'background_only' && (
+                        <div className={`p-2.5 rounded-xl border text-[10px] leading-snug ${
+                          isDark ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        }`}>
+                          Original-Person, Kopf &amp; Outfit bleiben erhalten – wähle oder beschreibe nur die neue Umgebung.
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Prominente Outfit-Wahl (Szene-Outfit vs. Original-Kleidung) */}
+                    {generationMode !== 'background_only' && (
+                      <div className="flex flex-col gap-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest opacity-60">
+                          Kleidung &amp; Styling
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setKeepClothing(false)}
+                            className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                              !keepClothing
+                                ? 'bg-gradient-to-r from-pink-600/25 to-purple-600/25 border-pink-400 text-white shadow-md ring-2 ring-pink-500/40'
+                                : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                            }`}
+                          >
+                            <div className="text-[10px] font-black uppercase tracking-wide flex items-center gap-1.5">
+                              <span>✨</span>
+                              <span>SZENE-OUTFIT NUTZEN</span>
+                            </div>
+                            <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                              Kleidung passend zum gewählten Style / Prompt
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setKeepClothing(true)}
+                            className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                              keepClothing
+                                ? 'bg-gradient-to-r from-emerald-600/25 to-green-600/25 border-emerald-400 text-white shadow-md ring-2 ring-emerald-500/40'
+                                : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                            }`}
+                          >
+                            <div className="text-[10px] font-black uppercase tracking-wide flex items-center gap-1.5">
+                              <span>👗</span>
+                              <span>ORIGINAL-KLEIDUNG</span>
+                            </div>
+                            <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                              Behält dein echtes Outfit vom Foto an
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Szenen-Konfigurations-Panel (Nahaufnahme, Halbtotale, Ganzkörper + Statur/Maße + Tattoo-Schutz) */}
                     <SceneConfigurationPanel 
                       selectedFraming={sceneFraming}
@@ -1306,10 +1472,6 @@ const App: React.FC = () => {
                                     <span className="text-[8px] font-normal opacity-70 mt-0.5">Tabu: Kopfform, Konturen, Augen, Nase, Mund, Mimik</span>
                                 </div>
                                 <span>{faceSecurity ? 'AKTIV' : 'AUS'}</span>
-                            </button>
-                            <button onClick={() => setKeepClothing(!keepClothing)} className={`flex items-center justify-between px-4 py-3 rounded-xl text-[10px] font-black border transition-all ${keepClothing ? 'bg-green-600/20 border-green-500/50 text-green-400' : 'bg-gray-500/10 border-white/10 text-gray-500'}`}>
-                                <span>👗 KLEIDUNG BEIBEHALTEN</span>
-                                <span>{keepClothing ? 'JA' : 'NEIN'}</span>
                             </button>
                         </div>
                     </div>
@@ -1630,7 +1792,7 @@ const App: React.FC = () => {
 
       {zoomedImage && <ZoomModal src={zoomedImage.src} originalSrc={zoomedImage.originalSrc} onClose={() => setZoomedImage(null)} />}
       {saveModalData && <SaveOptionsModal data={saveModalData} onClose={() => setSaveModalData(null)} />}
-      {imageToCrop && <CropModal imageToCrop={imageToCrop} onClose={() => setImageToCrop(null)} onCropSave={(f, i) => { setImages(prev => { const upd = [...prev]; upd[i] = {file: f, url: URL.createObjectURL(f), name: f.name}; return upd; }); setImageToCrop(null); }} />}
+      {imageToCrop && <CropModal imageToCrop={imageToCrop} onClose={() => setImageToCrop(null)} onCropSave={(f, i) => { setImages(prev => { const upd = [...prev]; const existingRole = prev[i]?.role; if (prev[i]?.url) URL.revokeObjectURL(prev[i].url); upd[i] = {file: f, url: URL.createObjectURL(f), name: f.name, role: existingRole}; return upd; }); setImageToCrop(null); }} />}
       <OnboardingTour isOpen={showTour} onClose={() => setShowTour(false)} isDarkMode={isDark} />
     </div>
   );

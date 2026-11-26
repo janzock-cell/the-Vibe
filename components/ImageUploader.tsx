@@ -244,7 +244,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
                 <button
                   type="button"
                   onClick={() => onImageCrop(index)}
-                  title={currentRole === 'portrait' ? "Tipp: Für 98% Identitätstreue eng auf das Gesicht zuschneiden" : "Bildausschnitt & Format für dieses Bild anpassen"}
+                  title={currentRole === 'portrait' ? "Tipp: Für maximale Identitätstreue eng auf das Gesicht zuschneiden" : "Bildausschnitt & Format für dieses Bild anpassen"}
                   className={`w-full py-2.5 px-3 flex items-center justify-between transition-all group border-t ${
                     currentRole === 'portrait'
                       ? 'bg-gradient-to-r from-purple-950/90 to-indigo-950/90 hover:from-purple-900 hover:to-indigo-900 border-purple-500/50 text-purple-200 shadow-sm'
@@ -255,7 +255,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
                   <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider">
                     <span className="text-pink-500 text-xs">✂️</span>
                     <span className={currentRole === 'portrait' ? 'text-pink-300 group-hover:text-pink-100 font-extrabold' : 'text-amber-400 group-hover:text-amber-300'}>
-                      {currentRole === 'portrait' ? 'NAH ZUSCHNEIDEN (98%)' : 'ZUSCHNEIDEN'}
+                      {currentRole === 'portrait' ? 'NAH ZUSCHNEIDEN (KOPF)' : 'ZUSCHNEIDEN'}
                     </span>
                   </span>
                   <span className="w-2.5"></span>

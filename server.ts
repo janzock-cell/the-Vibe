@@ -10,6 +10,22 @@ const SAFETY_SETTINGS = [
   { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_NONE },
 ];
 
+const VALID_ASPECT_RATIOS = new Set(["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9"]);
+
+function sanitizePrompt(rawPrompt: string): string {
+  return rawPrompt
+    .replace(/👄\s*MOUTH_LOCK:[^\n]*\n?/gi, '')
+    .replace(/IDENTITY_SHIELD:[^\n]*\n?/gi, '')
+    .replace(/\n?NEGATIVE PROMPT:[^\n]*/gi, '')
+    .replace(/\s*--(?:ar|v|q|stylize|style)\s+\S+/gi, '')
+    .replace(/\bultra-wide\s+24mm\b/gi, '50mm')
+    .replace(/\b(?:24|28|35)mm\b/gi, '50mm')
+    .replace(/\bwide-angle\b/gi, '50mm natural perspective')
+    .replace(/\bweite\s+schärfentiefe\b/gi, 'harmonische 50mm-Tiefenschärfe')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function getApiKey(): string {
   const key = process.env.GEMINI_API_KEY || process.env.API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) {
@@ -49,21 +65,8 @@ async function startServer() {
       const { prompt = "", mode = "creative" } = req.body;
       const ai = getAiClient();
 
-      // 1. Bestehende Sicherheitsblöcke erfassen
-      const mouthLockMatch = prompt.match(/👄\s*MOUTH_LOCK:[^\n]+/i);
-      const identityShieldMatch = prompt.match(/IDENTITY_SHIELD:[^\n]+/i);
-      const negativePromptMatch = prompt.match(/NEGATIVE PROMPT:[^\n]+/i);
-
-      const hasMouthLock = Boolean(mouthLockMatch);
-      const hasIdentityShield = Boolean(identityShieldMatch);
-      const hasNegativePrompt = Boolean(negativePromptMatch);
-
-      // Kern-Prompt für den Veredeler isolieren
-      let corePrompt = prompt
-        .replace(/👄\s*MOUTH_LOCK:[^\n]+/gi, '')
-        .replace(/IDENTITY_SHIELD:[^\n]+/gi, '')
-        .replace(/NEGATIVE PROMPT:[^\n]+/gi, '')
-        .trim();
+      // Kern-Prompt für den Veredeler isolieren (alte Schutz-Header & Midjourney-Flags entfernen)
+      const corePrompt = sanitizePrompt(prompt);
 
       const systemInstruction = `Du bist ein präziser Prompt-Editor für professionelle Bildbearbeitung mit absolutem Fokus auf Personen- und Gesichtsidentität.
 Deine Aufgabe: Du optimierst und schärfst den Nutzer-Prompt für ein Bild-zu-Bild-Modell, OHNE ihn mit Floskeln oder langen Romanen zu überfrachten.
@@ -104,26 +107,7 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
         enhancedText = `Porträt der Person aus dem Referenzbild: ${enhancedText}`;
       }
 
-      // Sicherheits-Schilder voranstellen
-      const prefixParts: string[] = [];
-      if (hasMouthLock) {
-        prefixParts.push(mouthLockMatch![0].trim());
-      } else {
-        prefixParts.push("👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.");
-      }
-
-      if (hasIdentityShield) {
-        prefixParts.push(identityShieldMatch![0].trim());
-      } else {
-        prefixParts.push("IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.");
-      }
-
-      let finalResult = `${prefixParts.join('\n')}\n${enhancedText}`;
-      if (hasNegativePrompt) {
-        finalResult += `\n${negativePromptMatch![0].trim()}`;
-      }
-
-      return res.json({ enhancedPrompt: finalResult });
+      return res.json({ enhancedPrompt: enhancedText });
     } catch (err: any) {
       console.error("Fehler in /api/enhance-prompt:", err);
       return res.status(500).json({ error: err.message || "Fehler beim Verfeinern des Prompts." });
@@ -157,7 +141,30 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
   app.post("/api/edit-image", async (req, res) => {
     try {
       const { image, imagesList, mimeType = "image/jpeg", prompt, options = { keepClothing: true, keepIdentity: true } } = req.body;
-      
+
+      if (!prompt) {
+        return res.status(400).json({ error: "Kein Prompt angegeben." });
+      }
+
+      const cleanPrompt = sanitizePrompt(prompt);
+      const generationMode: 'head_lock' | 'free_pose' | 'background_only' =
+        options?.generationMode === 'free_pose' || options?.generationMode === 'background_only'
+          ? options.generationMode
+          : 'head_lock';
+
+      const requestedAspectRatio =
+        typeof options?.aspectRatio === 'string' && VALID_ASPECT_RATIOS.has(options.aspectRatio)
+          ? options.aspectRatio
+          : undefined;
+      const effectiveAspectRatio =
+        generationMode === 'background_only'
+          ? undefined
+          : (requestedAspectRatio || (generationMode === 'head_lock' ? '3:4' : undefined));
+
+      const wantsEyeCover = /sonnenbrille|sunglasses|augenbinde|blindfold|schlafmaske|brille/i.test(cleanPrompt);
+      const hasExplicitTattoos = options?.hasTattoos === true || /tattoo|tätowier/i.test(cleanPrompt);
+      const wantsHairChange = /(?:haar|hair|frisur|perücke|wig).*(?:färb|gefärbt|getönt|blond|rot|pink|blau|grün|weiß|silber|grau|blumen|pfingstrosen)|blumenhaar/i.test(cleanPrompt);
+
       const imageParts: any[] = [];
       let multiReferenceDirective = "";
 
@@ -182,10 +189,9 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
         });
 
         if (sortedImages.length > 1) {
-          const hasExplicitTattoos = options?.hasTattoos === true || (prompt && /tattoo|tätowier/i.test(prompt));
           multiReferenceDirective = `Referenz-Instruktionen für diese reale Person:
-- Bild 1 ist das Porträt (Kopf & Gesicht): Die unverfälschte Gesichtsidentität, Knochenstruktur, Augen, Nase, Lippen, der reale Gesichtsausdruck (kein künstliches Lächeln hinzufügen, Mimik unverändert beibehalten) und die echte Hautstruktur mit Poren MÜSSEN zu 100% aus Bild 1 stammen. Bild 1 ist die EINZIGE Gesichtsreferenz. Niemals das Gesicht neu malen, verfremden oder durch Bild 2 ersetzen.
-- Bild 2 ist die Körper- und Statur-Referenz: Übernimm ausschließlich den realen Körperbau, die Schulterbreite und die Statur ab Halsansatz aus Bild 2. Das Gesicht aus Bild 2 wird vollkommen ignoriert und verworfen.${hasExplicitTattoos ? ' Alle sichtbaren echten Tätowierungen (Tattoos) detailgetreu übernehmen.' : ' Niemals künstliche Tätowierungen erfinden, wenn die Person auf der Referenz keine hat.'}
+- Bild 1 ist die einzige Gesichts- und Kopf-Referenz: Die unverfälschte Gesichtsidentität, Knochenstruktur, Augen, Nase, Lippen, der reale Gesichtsausdruck (exakt wie in Bild 1), vorhandenes Augen-Make-up und die echte Hautstruktur mit Poren MÜSSEN zu 100% aus Bild 1 stammen. Niemals das Gesicht durch Bild 2 ersetzen.
+- Bild 2 ist die Körper- und Statur-Referenz: Übernimm ausschließlich den realen Körperbau, die Schulterbreite und die Statur ab Halsansatz aus Bild 2. Das Gesicht aus Bild 2 wird vollständig ignoriert.${hasExplicitTattoos ? ' Alle sichtbaren echten Tätowierungen (Tattoos) detailgetreu übernehmen.' : ' Niemals künstliche Tätowierungen erfinden, wenn die Person auf der Referenz keine hat.'}
 - Gesamtergebnis: Ein einzelnes, stimmiges, hochauflösendes Foto in professioneller Studio-Qualität (keine Collage, kein künstlicher Look).`;
         }
       } else if (image) {
@@ -200,39 +206,48 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
         return res.status(400).json({ error: "Kein Bild übergeben." });
       }
 
-      if (!prompt) {
-        return res.status(400).json({ error: "Kein Prompt angegeben." });
-      }
-
       const ai = getAiClient();
 
-      const identityInstruction = options.keepIdentity
-        ? `ABSOLUTE IDENTITÄTS-KONSTANTE & GESICHTSSCHUTZ (MAXIMALE DETAILTREUE):
-- Die Person auf dem Referenzfoto ist eine reale menschliche Identität. Das Gesicht ist der unantastbare geometrische Anker: Augenform, Lidfalten, Irisreflexion, Blick, Augenbrauen, Nasenrücken, Lippenkontur, Wangenknochen und Kinnlinie müssen 1:1 originalgetreu erhalten bleiben.
-- Strengstes Verbot von Gesichts-Morphing, AI-Smoothing oder Neuzeichnung: Verändere die Knochenstruktur und Gesichtsgeometrie nicht.
-- Exakter Gesichtsausdruck & Kopfhaltung: Authentische Mimik und Blickrichtung unverändert beibehalten. Der Blick ist entspannt und natürlich (keine künstlich aufgerissenen Augen, kein aggressiver Starreblick, keine gewaltsame Verdrehung der Kopfachse).
-- Nase & Mund: Schlanke, zierliche Nasenkontur 1:1 erhalten (keine künstliche Verdickung). Feine, natürliche Lippenstärke in originaler Kontur.
-- Mund-Lock Ultra: Lippenstellung des Originals 1:1 beibehalten. Sind die Lippen im Original geschlossen, bleiben sie natürlich geschlossen (absolut keine Zähne erfinden, kein künstliches Lächeln erzwingen).
-- Anti-Verdeckungs-Regel: Niemals Sonnenbrillen oder verdunkelte Gläser aufsetzen, außer der Benutzer fordert dies ausdrücklich im Text. Die Augen und der Blick müssen immer vollständig sichtbar und scharf sein.
-- Anti-Alters-Drift: Das biologische Alter der Person exakt beibehalten. Niemals die Person künstlich vergreisen, keine weißen Vollbärte oder Altersflecken hinzudichten, die im Original nicht existieren.
-- Echte optische Hauttextur: Natürliche Poren, feine Mimiklinien und Hauttöne exakt beibehalten. Absolut kein Airbrush, keine Porzellanhaut, kein künstlicher Weichzeichner.
-- Die gewünschte Pose, Kleidung und Studio-Lichtstimmung nahtlos und anatomisch perfekt um diesen unveränderten Kopf aufbauen.`
-        : "Halte die Person gut erkennbar.";
+      let finalPrompt = "";
 
-      const clothingInstruction = options.keepClothing
-        ? "Behalte Kleidung und Styling vom Originalfoto bei."
-        : "Passe das Outfit stilvoll an die Szene an.";
+      if (generationMode === 'background_only') {
+        finalPrompt = `Professionelle Fotobearbeitung (NUR HINTERGRUND ERSETZEN):
+- Die gesamte Person aus dem Originalfoto (Gesicht, offene/geschlossene Augen, exakter Blick, Mimik, Haare, Kopfhaltung, exakte Körperpose, Bildposition sowie die komplette Original-Kleidung, Schmuck, Piercings und Hautmerkmale) MUSS unverändert an exakt derselben Position bleiben.
+- Verändere WEDER das Gesicht NOCH die Kleidung NOCH die Körperhaltung der Person. Erfinde keinen neuen Schmuck und keine Sonnenbrille hinzu.
+- Ersetze ausschließlich den Hintergrund und die Umgebung hinter der Person durch: ${cleanPrompt}.
+- Passe lediglich den natürlichen Lichtschein an den äußeren Haar- und Schulterkanten physikalisch stimmig an die neue Umgebung an (keine harten Ausschneidekanten, kein Ghosting, fotorealistische Tiefenschärfe).`;
+      } else {
+        const identityInstruction = options.keepIdentity !== false
+          ? `ABSOLUTE IDENTITÄTS-KONSTANTE — DO NOT TOUCH THE FACE:
+- Das Gesicht aus Bild 1 ist unantastbar (DO NOT CHANGE THE FACE): Kopfform, Gesichtsproportionen, Knochenbau, exakte Augenform, Lidfalten, Augenabstand, Nasenform, Wangen und Kinnlinie müssen 1:1 unverändert aus Bild 1 übernommen werden (kein Morphing, kein Beauty-Filter, kein AI-Smoothing).
+- MUND-REGEL (MUND ZU BLEIBT MUND ZU): Ist der Mund in Bild 1 geschlossen, MUSS der Mund zu 100% geschlossen bleiben! Niemals den Mund öffnen, niemals Zähne zeigen oder hinzuerfinden, niemals ein fremdes breites Lachen erzeugen. Die exakte Lippenform und Mundpartie aus Bild 1 1:1 beibehalten.
+- AUGEN & BLICK (1:1 AUGENFORM): Exakte Augenform, Lidkontur, Blickintensität und vorhandenes Augen-Make-up (z. B. Lidstrich/Eyeliner) 1:1 aus Bild 1 erhalten (Augen niemals schmaler kneifen oder verformen). Sind die Augen in Bild 1 geöffnet, bleiben beide Augen klar geöffnet mit direktem Blick in die Kamera. ${wantsEyeCover ? 'Gewünschte Brille/Augenbedeckung gemäß Szene umsetzen.' : 'Augenpartie vollständig frei lassen (keine ungefragte Sonnenbrille).'}
+- KEINE ERFUNDENEN PIERCINGS ODER SCHMUCK: Niemals Nasenpiercings, Nasenstecker, Lippenstecker, Muttermale oder fremde Ohrringe aus kleinen Lichtreflexen auf der Haut erfinden! Die Nase bleibt frei von Piercings, sofern im Original kein eindeutiger Metallring existiert.
+- HAARFARBE & FRISUR (1:1 ORIGINAL): ${wantsHairChange ? 'Gewünschte Haar-Idee gemäß Szene umsetzen, Gesicht und Hautton dabei unverändert lassen.' : 'Exakte originale Haarfarbe, Haarschnitt und Haarlänge aus Bild 1 zu 100% unverändert beibehalten (Kurzhaar bleibt Kurzhaar – niemals längere Locken erfinden, niemals Haare umfärben oder vom Wind unkenntlich zerzausen!).'}
+- NATÜRLICHER HAUTTON & ALTER: Den echten natürlichen Hautton, Teint, biologisches Alter und echte Hautporen aus Bild 1 exakt erhalten (niemals kalkweiß ausbleichen oder künstlich altern).
+- TATTOO-REGEL: ${hasExplicitTattoos ? 'Sichtbare echte Tätowierungen aus den Referenzbildern detailgetreu erhalten.' : 'Keine künstlichen Tätowierungen hinzuerfinden, die im Original nicht existieren.'}`
+          : "Halte die Person gut erkennbar.";
 
-      const bodyTypeInstruction = options?.bodyType 
-        ? `STATUR & KÖRPERBAU: ${options.bodyType}. Harmonisch, anatomisch präzise und passend zur Person abbilden.` 
-        : "";
+        const modeInstruction = generationMode === 'head_lock'
+          ? "MODUS KOPF-LOCK (NATÜRLICH AUFRECHTE FRONTALE HALTUNG): Positioniere den Kopf anatomisch natürlich und aufrecht passend zu Hals und Schultern (übertrage NIEMALS eine schräge Selfie-Kopfneigung als abgeknickten Schiefhals auf einen aufrecht stehenden oder sitzenden Körper!). Das Gesicht zeigt frontal zur Kamera mit direktem Blickkontakt – niemals seitlich wegdrehen."
+          : "MODUS FREIE KÖRPERPOSE & SZENE (NUR KÖRPER VARIABEL – DO NOT TOUCH THE FACE): Variiere ausschließlich die Körperhaltung, Sitz-/Stehposition, Gestik und Szenendynamik. Das Gesicht selbst bleibt UNBERÜHRT: Der Kopf sitzt natürlich aufrecht und wendet sich frontal mit direktem Blickkontakt zur Kamera (niemals ins Seitenprofil oder Halbprofil wegdrehen!), geschlossener Mund bleibt geschlossen (keine Zähne erfinden!) und die exakte Frisur aus Bild 1 bleibt erhalten.";
 
-      const photorealismDirective = "Gestochen scharfe Mittelformat-Fotografie, unkomprimierte Sensor-Mikroschärfe, natürliche Tiefenschärfe mit Fokus auf den Augen. Authentic 35mm photography, natural micro-pores, strict facial geometry preservation, zero beauty filter.";
+        const clothingInstruction = options.keepClothing
+          ? "STRIKTER KLEIDUNGS-ERHALT (VORRANG VOR SZENEN-OUTFIT): Die Person behält zwingend exakt ihre originale Kleidung, Farbe und Schnittform aus dem Referenzfoto an! Ignoriere jegliche abweichenden Kleidungs-, Anzug-, Kleid- oder schulterfreien Vorgaben aus der Szenenbeschreibung vollständig – übernimm aus der Szene ausschließlich Umgebung, Requisiten und Lichtstimmung."
+          : "SZENEN-OUTFIT AKTIV: Ersetze die ursprüngliche Kleidung aus dem Referenzfoto vollständig und stimmig durch das in der Szene beschriebene Outfit bzw. Styling (keine Reste des alten Oberteils/Kleids aus dem Originalfoto beibehalten).";
 
-      const finalPrompt = `Professionelle Fotografie: ${prompt}.
+        const bodyTypeInstruction = options?.bodyType 
+          ? `STATUR & KÖRPERBAU: ${options.bodyType}. Harmonisch, anatomisch präzise und passend zur Person abbilden.` 
+          : "";
+
+        const photorealismDirective = "OPTIK & PERSPEKTIVE (50mm MENSCHLICHES AUGE): Aufgenommen mit verzerrungsfreier 50mm-Normalbrennweite (exakt die natürliche Perspektive des menschlichen Auges). Striktes Verbot von 24mm/28mm/35mm Smartphone-Weitwinkelverzerrung (keine vergrößerte Nase, keine verzogenen Augen- oder Gesichtskonturen). Unkomprimierte Sensor-Mikroschärfe mit Fokus auf den Augen, echte Hautporen, harmonische Tiefenschärfe, zero beauty filter.";
+
+        finalPrompt = `Professionelle Fotografie: ${cleanPrompt}.
 ${multiReferenceDirective ? `${multiReferenceDirective}\n\n` : ''}${identityInstruction}
+${modeInstruction}
 ${bodyTypeInstruction ? `${bodyTypeInstruction}\n` : ''}${clothingInstruction}
 ${photorealismDirective}`;
+      }
 
       const requestParts = [...imageParts, { text: finalPrompt }];
 
@@ -241,6 +256,7 @@ ${photorealismDirective}`;
       let finalImageResult: string | null = null;
       let lastFinishReason: string | null = null;
       let lastTextResult: string | null = null;
+      let successfulModelName: string = 'gemini-3.1-flash-image';
 
       const runWithModel = async (modelName: string, parts: any[]) => {
         const config: any = {
@@ -249,6 +265,7 @@ ${photorealismDirective}`;
         if (modelName === 'gemini-3.1-flash-image') {
           config.imageConfig = {
             imageSize: "2K",
+            ...(effectiveAspectRatio ? { aspectRatio: effectiveAspectRatio } : {}),
           };
         }
         const response = await ai.models.generateContent({
@@ -271,6 +288,7 @@ ${photorealismDirective}`;
           if (textResult) lastTextResult = textResult;
           if (imageResult) {
             finalImageResult = imageResult;
+            successfulModelName = 'gemini-3.1-flash-image';
             console.log(`[Erfolg] Hochauflösendes 2K-Ergebnis mit gemini-3.1-flash-image generiert.`);
             break;
           }
@@ -288,6 +306,7 @@ ${photorealismDirective}`;
           if (textResult) lastTextResult = textResult;
           if (imageResult) {
             finalImageResult = imageResult;
+            successfulModelName = 'gemini-3.1-flash-lite-image';
           }
         } catch (liteErr: any) {
           console.warn(`[gemini-3.1-flash-lite-image] Fallback fehlgeschlagen:`, liteErr?.message || liteErr);
@@ -298,7 +317,7 @@ ${photorealismDirective}`;
       if (!finalImageResult && (lastFinishReason === 'SAFETY' || lastFinishReason === 'IMAGE_SAFETY' || lastFinishReason === 'IMAGE_OTHER' || lastFinishReason === 'OTHER')) {
         console.log(`Erster Versuch gestoppt (${lastFinishReason}), starte optimierten neutralen Fallback-Versuch...`);
 
-        const cleanUserPrompt = prompt
+        const cleanUserPrompt = cleanPrompt
           .replace(/[^\w\säöüÄÖÜß,.\-]/gi, ' ')
           .replace(/\s+/g, ' ')
           .trim();
@@ -322,6 +341,7 @@ ${photorealismDirective}`;
             const { imageResult } = extractFromResponse(fallbackResponse);
             if (imageResult) {
               finalImageResult = imageResult;
+              successfulModelName = modelName;
               break;
             }
           } catch (fbErr: any) {
@@ -341,7 +361,11 @@ ${photorealismDirective}`;
         throw new Error("Es konnte kein Bild generiert werden. Bitte versuche es mit einem leicht angepassten Prompt oder einem anderen Foto.");
       }
 
-      return res.json({ result: finalImageResult });
+      return res.json({
+        result: finalImageResult,
+        modelUsed: successfulModelName,
+        resolution: successfulModelName.includes('lite') ? 'Standard' : '2K',
+      });
     } catch (err: any) {
       console.error("Fehler in /api/edit-image:", err);
       return res.status(500).json({ error: err.message || "Fehler bei der Bildgenerierung." });
