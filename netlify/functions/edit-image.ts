@@ -237,9 +237,9 @@ ${photorealismDirective}`;
       throw billingErr;
     };
 
-    // Stufe 1: Schnelles Hauptmodell gemini-3.1-flash-image (2K)
+    // Strikte 1-Call-Garantie: Genau 1 Versuch mit gemini-3.1-flash-image (2K)
     try {
-      console.log(`[The Vibe 2K] Hauptversuch mit gemini-3.1-flash-image (2K)...`);
+      console.log(`[The Vibe 2K] Einzelner Versuch mit gemini-3.1-flash-image (2K)...`);
       const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-image', requestParts);
       lastFinishReason = finishReason;
       if (textResult) lastTextResult = textResult;
@@ -249,72 +249,15 @@ ${photorealismDirective}`;
       }
     } catch (err: any) {
       if (isBillingExhaustedError(err)) throwBillingError();
-      console.warn(`[gemini-3.1-flash-image] Fehlgeschlagen:`, err?.message || err);
-      // Stiller Auto-Retry bei 503 / UNAVAILABLE / Auslastungsspitzen von Google
-      const isTransient = err?.message?.includes('503') || 
-                          err?.message?.includes('UNAVAILABLE') || 
-                          err?.message?.includes('overloaded') ||
-                          JSON.stringify(err).includes('503');
-      if (isTransient && hasTimeRemaining()) {
-        console.log(`[The Vibe 2K] Google 503 erkannt. Stiller Auto-Retry nach 1.2s...`);
-        await new Promise((resolve) => setTimeout(resolve, 1200));
-        try {
-          const retryRes = await runWithModel('gemini-3.1-flash-image', requestParts);
-          lastFinishReason = retryRes.finishReason;
-          if (retryRes.textResult) lastTextResult = retryRes.textResult;
-          if (retryRes.imageResult) {
-            finalImageResult = retryRes.imageResult;
-            successfulModelName = 'gemini-3.1-flash-image';
-          }
-        } catch (retryErr: any) {
-          if (isBillingExhaustedError(retryErr)) throwBillingError();
-          console.warn(`[gemini-3.1-flash-image] Auto-Retry ebenfalls fehlgeschlagen:`, retryErr?.message || retryErr);
-        }
-      }
-    }
-
-    // Stufe 2: Fallback auf gemini-3.1-flash-lite-image, falls Zeitbudget vorhanden
-    if (!finalImageResult && hasTimeRemaining()) {
-      try {
-        console.log(`[The Vibe] Fallback auf gemini-3.1-flash-lite-image...`);
-        const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-lite-image', requestParts);
-        lastFinishReason = finishReason;
-        if (textResult) lastTextResult = textResult;
-        if (imageResult) {
-          finalImageResult = imageResult;
-          successfulModelName = 'gemini-3.1-flash-lite-image';
-        }
-      } catch (err: any) {
-        if (isBillingExhaustedError(err)) throwBillingError();
-        console.warn(`[gemini-3.1-flash-lite-image] Fallback fehlgeschlagen:`, err?.message || err);
-      }
-    }
-
-    // Sicherheits-Heuristik-Retry falls geblockt
-    if (!finalImageResult && hasTimeRemaining() && (lastFinishReason === 'SAFETY' || lastFinishReason === 'IMAGE_SAFETY' || lastFinishReason === 'IMAGE_OTHER' || lastFinishReason === 'OTHER')) {
-      console.log(`[The Vibe] Neutraler Fallback-Versuch (${lastFinishReason})...`);
-      const cleanUserPrompt = cleanPrompt.replace(/[^\w\säöüÄÖÜß,.\-]/gi, ' ').replace(/\s+/g, ' ').trim();
-      const fallbackPrompt = `Erstelle ein professionelles, stilvolles Porträtfoto: ${cleanUserPrompt}. Natürliche Ausstrahlung, authentische Gesichtszüge, fotorealistische Qualität und stimmige Studiobeleuchtung.`;
-
-      const fallbackModels = ['gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image'];
-      for (const modelName of fallbackModels) {
-        if (!hasTimeRemaining()) break;
-        try {
-          const fallbackParts = [...imageParts, { text: fallbackPrompt }];
-          const { imageResult } = await runWithModel(modelName, fallbackParts);
-          if (imageResult) {
-            finalImageResult = imageResult;
-            successfulModelName = modelName;
-            break;
-          }
-        } catch (fbErr: any) {
-          console.warn(`Fallback auf ${modelName} fehlgeschlagen:`, fbErr?.message || fbErr);
-        }
-      }
+      console.error(`[gemini-3.1-flash-image] Fehlgeschlagen:`, err?.message || err);
+      throw new Error(`Google API Fehler: ${err?.message || 'Bildgenerierung fehlgeschlagen.'}`);
     }
 
     if (!finalImageResult) {
-      throw new Error(lastTextResult || "Es konnte kein Bild generiert werden. Bitte versuche es mit einem leicht angepassten Prompt.");
+      if (lastFinishReason === 'SAFETY' || lastFinishReason === 'IMAGE_SAFETY') {
+        throw new Error("Die Bildgenerierung wurde aufgrund von Sicherheitsrichtlinien angehalten. Bitte wähle eine neutralere Formulierung.");
+      }
+      throw new Error(lastTextResult || "Es konnte kein Bild generiert werden. Bitte formuliere den Prompt leicht um.");
     }
 
 

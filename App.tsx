@@ -575,7 +575,7 @@ const App: React.FC = () => {
   const [keepClothing, setKeepClothing] = useState<boolean>(false);
   const [faceSecurity, setFaceSecurity] = useState<boolean>(true);
   const [generationMode, setGenerationMode] = useState<GenerationMode>('head_lock');
-  const [multiImageMode, setMultiImageMode] = useState<'duo_portrait' | 'multi_ref' | 'individual'>('duo_portrait');
+  const [multiImageMode, setMultiImageMode] = useState<'multi_ref' | 'individual'>('multi_ref');
   const [sceneFraming, setSceneFraming] = useState<SceneFraming | null>(null);
   const [selectedBodyType, setSelectedBodyType] = useState<string>('original');
   const [customBodyType, setCustomBodyType] = useState<string>('');
@@ -726,7 +726,7 @@ const App: React.FC = () => {
           const nonBody = combined.findIndex(img => img.role !== 'fullbody');
           if (nonBody !== -1) combined[nonBody].role = 'portrait';
         }
-        setMultiImageMode('duo_portrait');
+        setMultiImageMode('multi_ref');
       } else if (combined.length === 1 && combined[0].role === 'general') {
         combined[0].role = 'portrait';
       }
@@ -791,7 +791,6 @@ const App: React.FC = () => {
     setIsLoading(true); 
     setError(null);
 
-    const isDuoPortraitMode = multiImageMode === 'duo_portrait' && !motionEffect && images.length >= 2;
     const isMultiReferenceMode = multiImageMode === 'multi_ref' && !motionEffect && images.length >= 2;
 
     const effectiveKeepClothing = generationMode === 'background_only' ? true : keepClothing;
@@ -799,89 +798,7 @@ const App: React.FC = () => {
     const effectiveBodyType = generationMode === 'background_only' ? undefined : getEffectiveBodyTypeInstruction();
     const effectiveAspectRatio = getEffectiveAspectRatio();
 
-    if (isDuoPortraitMode) {
-      // DUO-PORTRÄT: 2 Top-Aufnahmen (Nah + Halbtotale) basierend auf dem Master-Porträt
-      const portraitImg = images.find(img => img.role === 'portrait') || images[0];
-
-      const resultsList: BatchResult[] = [
-        {
-          originalUrl: portraitImg.url,
-          originalFileName: `Aufnahme 1 (Nahaufnahme / Close-Up): ${portraitImg.name}`,
-          versions: [],
-          currentVersionIndex: -1
-        },
-        {
-          originalUrl: portraitImg.url,
-          originalFileName: `Aufnahme 2 (Halbtotale / Medium Shot): ${portraitImg.name}`,
-          versions: [],
-          currentVersionIndex: -1
-        }
-      ];
-      setResults(resultsList);
-
-      const makeupDetails = Object.values(makeup).filter(Boolean).join(', ');
-      const techDetails = [
-        adjustments.brightness !== 0 ? `Helligkeit: ${adjustments.brightness > 0 ? '+' : ''}${adjustments.brightness}%` : null,
-        adjustments.contrast !== 0 ? `Kontrast: ${adjustments.contrast > 0 ? '+' : ''}${adjustments.contrast}%` : null,
-        adjustments.saturation !== 0 ? `Sättigung: ${adjustments.saturation > 0 ? '+' : ''}${adjustments.saturation}%` : null,
-        adjustments.faceLight !== 0 ? `Gesichtsbeleuchtung: ${adjustments.faceLight > 0 ? '+' : ''}${adjustments.faceLight}%` : null,
-        adjustments.structure !== 0 ? `Detailschärfe: ${adjustments.structure > 0 ? '+' : ''}${adjustments.structure}%` : null,
-      ].filter(Boolean).join(', ');
-
-      let baseFinalPrompt = prompt.trim();
-      if (techDetails) baseFinalPrompt += `. Belichtungs-Parameter: ${techDetails}`;
-      if (makeupDetails) baseFinalPrompt += `. Kosmetik-Details: ${makeupDetails}`;
-      if (sceneFraming) {
-        const activeOpt = FRAMING_OPTIONS.find(o => o.id === sceneFraming);
-        if (activeOpt && !baseFinalPrompt.includes(activeOpt.keywords)) {
-          baseFinalPrompt += `. ${activeOpt.keywords}`;
-        }
-      }
-
-      // Aufnahme 1: Close-Up Porträt
-      const promptCloseUp = `${baseFinalPrompt}. Framing & Optik: Porträt-Nahaufnahme (Close-Up) mit natürlicher 50mm-Normalbrennweite (Sicht des menschlichen Auges, null Weitwinkel-Verzerrung), natürlich aufrechte gerade Kopfhaltung ohne Schiefhals, direkter frontaler Blickkontakt in die Kamera, exakte Augenform und geschlossener Mund unverändert wie im Original (DO NOT TOUCH THE FACE).`;
-      setProcessingStatus(`Generiere Aufnahme 1: Nahaufnahme / Close-Up (${portraitImg.name})...`);
-      try {
-        const content1 = await editImage(portraitImg.file || portraitImg.url, promptCloseUp, {
-          keepClothing: effectiveKeepClothing,
-          keepIdentity: effectiveKeepIdentity,
-          bodyType: effectiveBodyType,
-          hasTattoos,
-          generationMode,
-          aspectRatio: effectiveAspectRatio,
-        });
-        resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
-        resultsList[0].currentVersionIndex = 0;
-        setResults([...resultsList]);
-      } catch (e1: any) {
-        console.error("Fehler bei Aufnahme 1", e1);
-        resultsList[0].versions = [{ result: null, error: e1.message || 'Fehler bei Aufnahme 1', timestamp: Date.now(), feedback: null }];
-        resultsList[0].currentVersionIndex = 0;
-        setResults([...resultsList]);
-      }
-
-      // Aufnahme 2: Halbtotale / Medium Shot
-      const promptMedium = `${baseFinalPrompt}. Framing & Optik: Halbtotale (Medium Shot von Kopf bis Taille) mit natürlicher 50mm-Normalbrennweite (Sicht des menschlichen Auges, null Weitwinkel-Verzerrung), natürlich aufrechte gerade Kopfhaltung passend zum Körper (keine schiefe Kopfneigung!), direkter frontaler Blickkontakt in die Kamera, gestochen scharfe unveränderte Augenform und geschlossener Mund exakt wie im Original (DO NOT TOUCH THE FACE).`;
-      setProcessingStatus(`Generiere Aufnahme 2: Halbtotale / Medium Shot (${portraitImg.name})...`);
-      try {
-        const content2 = await editImage(portraitImg.file || portraitImg.url, promptMedium, {
-          keepClothing: effectiveKeepClothing,
-          keepIdentity: effectiveKeepIdentity,
-          bodyType: effectiveBodyType,
-          hasTattoos,
-          generationMode,
-          aspectRatio: effectiveAspectRatio,
-        });
-        resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
-        resultsList[1].currentVersionIndex = 0;
-        setResults([...resultsList]);
-      } catch (e2: any) {
-        console.error("Fehler bei Aufnahme 2", e2);
-        resultsList[1].versions = [{ result: null, error: e2.message || 'Fehler bei Aufnahme 2', timestamp: Date.now(), feedback: null }];
-        resultsList[1].currentVersionIndex = 0;
-        setResults([...resultsList]);
-      }
-    } else if (isMultiReferenceMode) {
+    if (isMultiReferenceMode) {
       // Porträt-Kopf (Master-Identität) und Körper/Tattoos sauber identifizieren
       const portraitImg = images.find(img => img.role === 'portrait') || images[0];
       const bodyImg = images.find(img => img !== portraitImg && img.role === 'fullbody') || images.find(img => img !== portraitImg) || images[1];
@@ -898,12 +815,6 @@ const App: React.FC = () => {
           originalFileName: `Kombiniert: Kopf (${portraitImg.name}) + Körper (${bodyImg.name})`,
           versions: [],
           currentVersionIndex: -1
-        },
-        {
-          originalUrl: portraitImg.url,
-          originalFileName: `Reines Master-Porträt: ${portraitImg.name}`,
-          versions: [],
-          currentVersionIndex: -1
         }
       ];
       setResults(resultsList);
@@ -927,8 +838,8 @@ const App: React.FC = () => {
         }
       }
 
-      // Bild 1: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Statur aus Referenz 2)
-      setProcessingStatus(`Generiere Aufnahme 1: Kopf (${portraitImg.name}) + Körper/Statur (${bodyImg.name})...`);
+      // Genau 1 Bild: Kombinierte Multi-Referenz (Kopf aus Porträt + Körper/Statur aus Referenz 2)
+      setProcessingStatus(`Generiere Fusion: Kopf (${portraitImg.name}) + Körper/Statur (${bodyImg.name})...`);
       try {
         const content1 = await editImage(multiRefs, baseFinalPrompt, {
           keepClothing: effectiveKeepClothing,
@@ -942,30 +853,9 @@ const App: React.FC = () => {
         resultsList[0].currentVersionIndex = 0;
         setResults([...resultsList]);
       } catch (e1: any) {
-        console.error("Fehler bei Aufnahme 1", e1);
-        resultsList[0].versions = [{ result: null, error: e1.message || 'Fehler bei Aufnahme 1', timestamp: Date.now(), feedback: null }];
+        console.error("Fehler bei Fusion", e1);
+        resultsList[0].versions = [{ result: null, error: e1.message || 'Fehler bei Fusion', timestamp: Date.now(), feedback: null }];
         resultsList[0].currentVersionIndex = 0;
-        setResults([...resultsList]);
-      }
-
-      // Bild 2: Reines Master-Porträt direkt auf dem Porträt-Foto
-      setProcessingStatus(`Generiere Aufnahme 2: Reines Master-Porträt mit maximaler Identitätstreue...`);
-      try {
-        const content2 = await editImage(portraitImg.file || portraitImg.url, baseFinalPrompt, {
-          keepClothing: effectiveKeepClothing,
-          keepIdentity: effectiveKeepIdentity,
-          bodyType: effectiveBodyType,
-          hasTattoos,
-          generationMode,
-          aspectRatio: effectiveAspectRatio,
-        });
-        resultsList[1].versions = [{ result: { type: 'image', content: content2 }, error: null, timestamp: Date.now(), feedback: null }];
-        resultsList[1].currentVersionIndex = 0;
-        setResults([...resultsList]);
-      } catch (e2: any) {
-        console.error("Fehler bei Aufnahme 2", e2);
-        resultsList[1].versions = [{ result: null, error: e2.message || 'Fehler bei Aufnahme 2', timestamp: Date.now(), feedback: null }];
-        resultsList[1].currentVersionIndex = 0;
         setResults([...resultsList]);
       }
     } else {
@@ -1259,28 +1149,7 @@ const App: React.FC = () => {
                             {images.find(i => i.role === 'portrait')?.name ? `👤 Kopf: ${images.find(i => i.role === 'portrait')?.name}` : ''}
                           </span>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setMultiImageMode('duo_portrait')}
-                            className={`p-2.5 rounded-xl text-left border transition-all ${
-                              multiImageMode === 'duo_portrait'
-                                ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 text-white border-pink-400 font-bold shadow-lg ring-2 ring-pink-500/40'
-                                : isDark ? 'bg-black/30 text-gray-400 border-white/10 hover:bg-black/50' : 'bg-gray-50 text-gray-600 border-gray-200'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <div className="text-[10px] font-black flex items-center gap-1.5">
-                                <span>👑</span>
-                                <span>DUO-PORTRÄT</span>
-                              </div>
-                              <span className="text-[8px] px-1.5 py-0.5 rounded bg-pink-400/30 text-pink-200 font-black border border-pink-400/40">FOKUS</span>
-                            </div>
-                            <div className="text-[8px] opacity-90 leading-tight mt-1">
-                              2 Top-Aufnahmen (Nahaufnahme + Halbtotale) mit Master-Porträt
-                            </div>
-                          </button>
-
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() => setMultiImageMode('multi_ref')}
@@ -1292,10 +1161,10 @@ const App: React.FC = () => {
                           >
                             <div className="text-[10px] font-black flex items-center gap-1.5">
                               <span>👤+🧍</span>
-                              <span>FUSION</span>
+                              <span>FUSION (1 BILD)</span>
                             </div>
                             <div className="text-[8px] opacity-80 leading-tight mt-1">
-                              Kopf aus Porträt + Körper/Statur aus Bild 2
+                              Kopf aus Porträt + Körper/Statur aus Bild 2 (1 Generierung)
                             </div>
                           </button>
 

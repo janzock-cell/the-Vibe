@@ -8,7 +8,8 @@
 ## 1. Aktueller Projekt- & Produktionsstatus
 
 - **Produktions-URL:** https://the-vibe-studio.netlify.app
-- **Aktiver Live-Deploy:** `6b076af611d003a2f1492429` (`https://6b076af611d003a2f1492429--the-vibe-studio.netlify.app`)
+- **Aktiver Live-Deploy:** `6b08398635a89346b8453b37` (`https://6b08398635a89346b8453b37--the-vibe-studio.netlify.app`)
+- **GitHub-Remote (`origin`):** `https://github.com/janzock-cell/the-Vibe.git` (Branch `master`, Stand `c07b47c`)
 - **Netlify Site-ID:** `8533b38c-bcb5-4d6a-8817-6cb890a34ed5` (`the-vibe-studio`), lokal fest verknüpft in `.netlify/state.json` (Schutz gegen Fehl-Auflösung auf die übergeordnete `C:\Users\janzo\.netlify\state.json`, welche auf `sabo-bewerbung` zeigt).
 - **Aktiver KI-Stack (ohne Fal.ai, ohne externe GPU-Abhängigkeiten):**
   - Bildgenerierung / -bearbeitung: `gemini-3.1-flash-image` (`2K`), Fallback `gemini-3.1-flash-lite-image` & `gemini-2.5-flash-image` in [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts)
@@ -83,4 +84,7 @@
 
 - **Paket-Manager:** Veraltete `bun.lock` entfernt (Backup gesichert); `npm` mit [package-lock.json](../package-lock.json) ist alleiniger Paket-Manager.
 - **Hinweis zu `HTTP 402 (RESOURCE_EXHAUSTED)` bei Google AI Studio:** Bedeutet aufgebrauchtes Prepaid-Guthaben unter `https://ai.studio/projects`. In [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) wird `HTTP 402` / `RESOURCE_EXHAUSTED` nun direkt abgefangen, bricht Fallbacks/Retries ab und liefert HTTP `402` mit eindeutigem Auflade-Hinweis ans UI.
-- **Aktueller Stand:** Guthaben am 26.11.2026 wieder aufgefüllt (`HTTP 200 OK` verifiziert); Live-Stand `6b076af611d003a2f1492429` ist aktiv für Markus' Praxistests.
+- **Aktueller Stand (26.11.2026):**
+  - Live-Stand `6b08398635a89346b8453b37` (`c07b47c`) ist aktiv und auf `origin/master` gesichert.
+  - PC-Ansicht (`xl:max-w-[1720px]`): 3-Spalten-Studio-Layout mit `sticky` Ergebnis-Spalte in [App.tsx](../App.tsx), umgebrochenen Kategorie-Chips auf Desktop, kontraststärkerer `8px`-`.custom-scrollbar` in [index.html](../index.html) und entferntem `Motion-Effekte (Video)`-UI-Block.
+  - [OnboardingTour.tsx](../components/OnboardingTour.tsx) auf `FUSION`, die 3 Arbeits-Modi/Outfit-Wahl und `50mm`-Normalbrennweite aktualisiert.
