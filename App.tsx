@@ -11,7 +11,7 @@ import MakeupPanel, { MakeupState } from './components/MakeupPanel';
 import SceneConfigurationPanel, { FRAMING_OPTIONS, BODY_TYPE_PRESETS } from './components/SceneConfigurationPanel';
 import OnboardingTour from './components/OnboardingTour';
 import { editImage, generateAnimatedVideo, enhancePrompt } from './services/geminiService';
-import type { ReferenceImageInput, GenerationMode } from './services/geminiService';
+import type { ReferenceImageInput, GenerationMode, ImageModelChoice } from './services/geminiService';
 import type { BatchResult, GenerationVersion, SceneFraming } from './types';
 
 const STUDIO_PRESETS: Record<string, { name: string, prompt: string, icon: string }[]> = {
@@ -575,6 +575,7 @@ const App: React.FC = () => {
   const [keepClothing, setKeepClothing] = useState<boolean>(false);
   const [faceSecurity, setFaceSecurity] = useState<boolean>(true);
   const [generationMode, setGenerationMode] = useState<GenerationMode>('head_lock');
+  const [imageModel, setImageModel] = useState<ImageModelChoice>('banana2');
   const [multiImageMode, setMultiImageMode] = useState<'multi_ref' | 'individual'>('multi_ref');
   const [sceneFraming, setSceneFraming] = useState<SceneFraming | null>(null);
   const [selectedBodyType, setSelectedBodyType] = useState<string>('original');
@@ -848,6 +849,7 @@ const App: React.FC = () => {
           hasTattoos,
           generationMode,
           aspectRatio: effectiveAspectRatio,
+          imageModel,
         });
         resultsList[0].versions = [{ result: { type: 'image', content: content1 }, error: null, timestamp: Date.now(), feedback: null }];
         resultsList[0].currentVersionIndex = 0;
@@ -949,6 +951,7 @@ const App: React.FC = () => {
                 hasTattoos,
                 generationMode,
                 aspectRatio: effectiveAspectRatio,
+                imageModel,
               });
               
               currentBatch[i].versions = [{ result: { type: 'image', content }, error: null, timestamp: Date.now(), feedback: null }];
@@ -1031,6 +1034,7 @@ const App: React.FC = () => {
         hasTattoos,
         generationMode,
         aspectRatio: getEffectiveAspectRatio(),
+        imageModel,
       });
 
       const newVersion: GenerationVersion = {
@@ -1342,6 +1346,41 @@ const App: React.FC = () => {
                                     <span className="text-[8px] font-normal opacity-70 mt-0.5">Tabu: Kopfform, Konturen, Augen, Nase, Mund, Mimik</span>
                                 </div>
                                 <span>{faceSecurity ? 'AKTIV' : 'AUS'}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2.5">
+                        <label className="text-[10px] font-black uppercase tracking-widest opacity-50">KI-Modell (2K)</label>
+                        <div className="grid grid-cols-2 gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setImageModel('banana2')}
+                                className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                                    imageModel === 'banana2'
+                                        ? 'bg-gradient-to-r from-indigo-600/25 to-blue-600/25 border-indigo-400 text-white shadow-md ring-2 ring-indigo-500/40'
+                                        : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                                }`}
+                            >
+                                <div className="text-[10px] font-black uppercase tracking-wide">🍌 Banana 2 (Standard)</div>
+                                <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                                    schnell, glatteres Haut-Rendering
+                                </div>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setImageModel('banana3')}
+                                className={`p-3 rounded-xl text-left border transition-all active:scale-95 ${
+                                    imageModel === 'banana3'
+                                        ? 'bg-gradient-to-r from-pink-600/25 to-purple-600/25 border-pink-400 text-white shadow-md ring-2 ring-pink-500/40'
+                                        : (isDark ? 'bg-black/30 border-white/10 text-gray-400 hover:bg-black/50 hover:text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100')
+                                }`}
+                            >
+                                <div className="text-[10px] font-black uppercase tracking-wide">🍌 Banana 3 (Minimal)</div>
+                                <div className="text-[8.5px] opacity-80 leading-tight mt-1">
+                                    minimal Thinking, natürlichere Hautübergänge
+                                </div>
                             </button>
                         </div>
                     </div>

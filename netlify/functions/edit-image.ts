@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 dotenv.config();
-import { GoogleGenAI, HarmCategory, HarmBlockThreshold } from "@google/genai";
+import { GoogleGenAI, HarmCategory, HarmBlockThreshold, ThinkingLevel } from "@google/genai";
 
 const SAFETY_SETTINGS = [
   { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
@@ -197,23 +197,25 @@ ${photorealismDirective}`;
 
     const requestParts = [...imageParts, { text: finalPrompt }];
 
-    // Flaggschiff: gemini-3.1-flash-image in nativer 2K-Auflösung
+    // Flaggschiff: gemini-3.1-flash-image (Banana 2) oder gemini-nano-banana-3 (Banana 3 Minimal) in nativer 2K-Auflösung
+    const selectedModel = options?.imageModel === 'banana3' ? 'gemini-nano-banana-3' : 'gemini-3.1-flash-image';
     let finalImageResult: string | null = null;
     let lastFinishReason: string | null = null;
     let lastTextResult: string | null = null;
-    let successfulModelName: string = 'gemini-3.1-flash-image';
+    let successfulModelName: string = selectedModel;
     const startTime = Date.now();
     const hasTimeRemaining = () => (Date.now() - startTime) < 21000;
 
     const runWithModel = async (modelName: string, parts: any[]) => {
       const config: any = {
         safetySettings: SAFETY_SETTINGS,
-      };
-      if (modelName === 'gemini-3.1-flash-image') {
-        config.imageConfig = {
+        imageConfig: {
           imageSize: "2K",
           ...(effectiveAspectRatio ? { aspectRatio: effectiveAspectRatio } : {}),
-        };
+        },
+      };
+      if (modelName === 'gemini-nano-banana-3') {
+        config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
       }
       const response = await ai.models.generateContent({
         model: modelName,
@@ -237,19 +239,19 @@ ${photorealismDirective}`;
       throw billingErr;
     };
 
-    // Strikte 1-Call-Garantie: Genau 1 Versuch mit gemini-3.1-flash-image (2K)
+    // Strikte 1-Call-Garantie: Genau 1 Versuch mit dem gewählten Modell (2K)
     try {
-      console.log(`[The Vibe 2K] Einzelner Versuch mit gemini-3.1-flash-image (2K)...`);
-      const { imageResult, textResult, finishReason } = await runWithModel('gemini-3.1-flash-image', requestParts);
+      console.log(`[The Vibe 2K] Einzelner Versuch mit ${selectedModel} (2K)...`);
+      const { imageResult, textResult, finishReason } = await runWithModel(selectedModel, requestParts);
       lastFinishReason = finishReason;
       if (textResult) lastTextResult = textResult;
       if (imageResult) {
         finalImageResult = imageResult;
-        successfulModelName = 'gemini-3.1-flash-image';
+        successfulModelName = selectedModel;
       }
     } catch (err: any) {
       if (isBillingExhaustedError(err)) throwBillingError();
-      console.error(`[gemini-3.1-flash-image] Fehlgeschlagen:`, err?.message || err);
+      console.error(`[${selectedModel}] Fehlgeschlagen:`, err?.message || err);
       throw new Error(`Google API Fehler: ${err?.message || 'Bildgenerierung fehlgeschlagen.'}`);
     }
 

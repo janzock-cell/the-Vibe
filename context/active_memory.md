@@ -1,6 +1,6 @@
 # Active Memory – „The Vibe“ (AI Photo Studio)
 
-> **Letztes Update:** 2026-11-26  
+> **Letztes Update:** 2026-12-10  
 > **Verbindliche Basis:** [GEMINI.md](../GEMINI.md) (System-Verfassung Regeln 1–17)
 
 ---
@@ -8,11 +8,10 @@
 ## 1. Aktueller Projekt- & Produktionsstatus
 
 - **Produktions-URL:** https://the-vibe-studio.netlify.app
-- **Aktiver Live-Deploy:** `6b08398635a89346b8453b37` (`https://6b08398635a89346b8453b37--the-vibe-studio.netlify.app`)
-- **GitHub-Remote (`origin`):** `https://github.com/janzock-cell/the-Vibe.git` (Branch `master`, Stand `c07b47c`)
+- **Aktiver Live-Deploy:** `6b1acb35d9f741642b06834d` (`https://6b1acb35d9f741642b06834d--the-vibe-studio.netlify.app`)
 - **Netlify Site-ID:** `8533b38c-bcb5-4d6a-8817-6cb890a34ed5` (`the-vibe-studio`), lokal fest verknüpft in `.netlify/state.json` (Schutz gegen Fehl-Auflösung auf die übergeordnete `C:\Users\janzo\.netlify\state.json`, welche auf `sabo-bewerbung` zeigt).
 - **Aktiver KI-Stack (ohne Fal.ai, ohne externe GPU-Abhängigkeiten):**
-  - Bildgenerierung / -bearbeitung: `gemini-3.1-flash-image` (`2K`), Fallback `gemini-3.1-flash-lite-image` & `gemini-2.5-flash-image` in [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts)
+  - Bildgenerierung / -bearbeitung (strikte 1-Call-Garantie, `2K`): `gemini-3.1-flash-image` (`Banana 2`, Standard) sowie umschaltbar auf `gemini-nano-banana-3` (`Banana 3 Minimal` mit `ThinkingLevel.MINIMAL`) in [App.tsx](../App.tsx), [services/geminiService.ts](../services/geminiService.ts), [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts)
   - Prompt-Optimierung: `gemini-3.7-flash` in [netlify/functions/enhance-prompt.ts](../netlify/functions/enhance-prompt.ts) und [server.ts](../server.ts)
   - Video-Generierung: `veo-3.1-lite-generate-preview` in [netlify/functions/generate-video.ts](../netlify/functions/generate-video.ts)
 - **Live-Health geprüft:** `GET /api/health` → HTTP 200, `{"status":"ok","hasApiKey":true}`
@@ -84,7 +83,10 @@
 
 - **Paket-Manager:** Veraltete `bun.lock` entfernt (Backup gesichert); `npm` mit [package-lock.json](../package-lock.json) ist alleiniger Paket-Manager.
 - **Hinweis zu `HTTP 402 (RESOURCE_EXHAUSTED)` bei Google AI Studio:** Bedeutet aufgebrauchtes Prepaid-Guthaben unter `https://ai.studio/projects`. In [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) wird `HTTP 402` / `RESOURCE_EXHAUSTED` nun direkt abgefangen, bricht Fallbacks/Retries ab und liefert HTTP `402` mit eindeutigem Auflade-Hinweis ans UI.
-- **Aktueller Stand (26.11.2026):**
-  - Live-Stand `6b08398635a89346b8453b37` (`c07b47c`) ist aktiv und auf `origin/master` gesichert.
+- **Aktueller Stand (10.12.2026):**
+  - Live-Stand `6b1acb35d9f741642b06834d` ist auf `https://the-vibe-studio.netlify.app` aktiv.
+  - Modell-Umschalter `KI-Modell (2K)` (`Banana 2` = `gemini-3.1-flash-image` vs. `Banana 3 Minimal` = `gemini-nano-banana-3` mit `ThinkingLevel.MINIMAL`) in [App.tsx](../App.tsx), [services/geminiService.ts](../services/geminiService.ts), [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) umgesetzt und lokal gegen `POST /api/edit-image` verifiziert (`banana2`: HTTP 200 in `15938 ms`; `banana3`: HTTP 200 in `10744 ms`).
+- **Vorheriger Stand (26.11.2026):**
+  - Strikte 1-Call-Garantie ohne stille Retries/Fallbacks sowie Entfernung von `duo_portrait` (`7fc9fca`); `.vscode/` in `.gitignore` (`8047930`).
   - PC-Ansicht (`xl:max-w-[1720px]`): 3-Spalten-Studio-Layout mit `sticky` Ergebnis-Spalte in [App.tsx](../App.tsx), umgebrochenen Kategorie-Chips auf Desktop, kontraststärkerer `8px`-`.custom-scrollbar` in [index.html](../index.html) und entferntem `Motion-Effekte (Video)`-UI-Block.
   - [OnboardingTour.tsx](../components/OnboardingTour.tsx) auf `FUSION`, die 3 Arbeits-Modi/Outfit-Wahl und `50mm`-Normalbrennweite aktualisiert.

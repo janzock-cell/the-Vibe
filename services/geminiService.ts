@@ -189,6 +189,7 @@ export const enhancePrompt = async (
 import { cleanPipeline } from './cleanPipelineEngine';
 
 export type GenerationMode = 'head_lock' | 'free_pose' | 'background_only';
+export type ImageModelChoice = 'banana2' | 'banana3';
 
 export interface ReferenceImageInput {
   fileOrUrl: File | string;
@@ -202,6 +203,7 @@ export interface EditImageOptions {
   hasTattoos?: boolean;
   generationMode?: GenerationMode;
   aspectRatio?: string;
+  imageModel?: ImageModelChoice;
 }
 
 export const editImage = async (
