@@ -6,6 +6,7 @@ interface BeforeAfterSliderProps {
   className?: string;
   onImageClick?: (url: string) => void;
   interactionMode?: 'anywhere' | 'handle';
+  imageFilter?: string;
 }
 
 const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({ 
@@ -13,7 +14,8 @@ const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
   generatedUrl, 
   className = "", 
   onImageClick,
-  interactionMode = 'anywhere'
+  interactionMode = 'anywhere',
+  imageFilter
 }) => {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isResizing, setIsResizing] = useState(false);
@@ -87,6 +89,7 @@ const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
         src={generatedUrl} 
         alt="After" 
         className="absolute inset-0 w-full h-full object-contain pointer-events-none" 
+        style={imageFilter ? { filter: imageFilter } : undefined}
       />
       <img 
         src={originalUrl} 

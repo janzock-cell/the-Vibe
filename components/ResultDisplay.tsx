@@ -14,6 +14,7 @@ interface ResultDisplayProps {
   onFeedback: (index: number, versionIndex: number, feedback: 'up' | 'down') => void;
   onCreateVariation?: (index: number) => void;
   variationLoadingIndex?: number | null;
+  imageFilter?: string;
   isDarkMode?: boolean;
 }
 
@@ -24,8 +25,9 @@ const ResultItem: React.FC<{
     onFeedback: (index: number, versionIndex: number, feedback: 'up' | 'down') => void;
     onCreateVariation?: (index: number) => void;
     isGeneratingVariation?: boolean;
+    imageFilter?: string;
     isDarkMode?: boolean;
-}> = ({ item, index, onImageClick, onUseResultAsSource, onSaveClick, onRetry, onVersionChange, onFeedback, onCreateVariation, isGeneratingVariation = false, isDarkMode = true }) => {
+}> = ({ item, index, onImageClick, onUseResultAsSource, onSaveClick, onRetry, onVersionChange, onFeedback, onCreateVariation, isGeneratingVariation = false, imageFilter, isDarkMode = true }) => {
     const { originalUrl, originalFileName, versions, currentVersionIndex } = item;
     const currentVersion = currentVersionIndex >= 0 ? versions[currentVersionIndex] : null;
     const containerClass = isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200';
@@ -145,7 +147,7 @@ const ResultItem: React.FC<{
                         </div>
                      </div>
                 ) : currentVersion?.result?.type === 'image' ? (
-                     <BeforeAfterSlider originalUrl={originalUrl} generatedUrl={currentVersion.result.content} onImageClick={(url) => onImageClick(url, originalUrl)} className="w-full h-full" />
+                     <BeforeAfterSlider originalUrl={originalUrl} generatedUrl={currentVersion.result.content} onImageClick={(url) => onImageClick(url, originalUrl)} imageFilter={imageFilter} className="w-full h-full" />
                 ) : currentVersion?.result?.type === 'video' ? (
                     <div className="relative w-full h-full">
                         <VideoPlayer src={currentVersion.result.content} />
@@ -165,7 +167,7 @@ const ResultItem: React.FC<{
     );
 };
 
-const ResultDisplay: React.FC<ResultDisplayProps> = ({ results, onImageClick, onUseResultAsSource, onSaveClick, onRetry, onVersionChange, onFeedback, onCreateVariation, variationLoadingIndex, isDarkMode = true }) => {
+const ResultDisplay: React.FC<ResultDisplayProps> = ({ results, onImageClick, onUseResultAsSource, onSaveClick, onRetry, onVersionChange, onFeedback, onCreateVariation, variationLoadingIndex, imageFilter, isDarkMode = true }) => {
   return (
     <div className="w-full h-full flex flex-col min-h-[500px]">
       <div className="flex justify-between items-center mb-6">
@@ -199,6 +201,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ results, onImageClick, on
                     onFeedback={onFeedback} 
                     onCreateVariation={onCreateVariation}
                     isGeneratingVariation={variationLoadingIndex === index}
+                    imageFilter={imageFilter}
                     isDarkMode={isDarkMode} 
                   />
                 ))}

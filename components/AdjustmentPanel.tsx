@@ -5,11 +5,6 @@ export interface Adjustments {
   brightness: number;
   contrast: number;
   saturation: number;
-  vibrance: number;
-  structure: number;
-  faceLight: number;
-  dodge: number;
-  burn: number;
 }
 
 interface AdjustmentPanelProps {
@@ -23,19 +18,17 @@ interface AdjustmentPanelProps {
 const AdjustmentPanel: React.FC<AdjustmentPanelProps> = ({ values, onChange, onReset, disabled, isDarkMode = true }) => {
   const sliders: { key: keyof Adjustments; label: string; min: number; max: number }[] = [
     { key: 'brightness', label: 'Helligkeit', min: -50, max: 50 },
-    { key: 'saturation', label: 'Sättigung', min: -50, max: 50 },
     { key: 'contrast', label: 'Kontrast', min: -50, max: 50 },
-    { key: 'burn', label: 'Tiefen / Schatten', min: -50, max: 50 },
-    { key: 'dodge', label: 'Lichter (Highlights)', min: -50, max: 50 },
-    { key: 'faceLight', label: 'Gesichts-Aufhellung', min: -50, max: 50 },
-    { key: 'structure', label: 'Detail-Struktur', min: -50, max: 50 },
+    { key: 'saturation', label: 'Sättigung', min: -50, max: 50 },
   ];
 
   const containerClass = isDarkMode ? 'bg-black/20 border-white/5' : 'bg-gray-100/50 border-gray-200';
-  const labelColor = isDarkMode ? 'text-gray-400' : 'text-gray-500';
 
   return (
     <div className="space-y-4">
+      <p className={`text-[10px] font-bold uppercase tracking-wider opacity-60 ${isDarkMode ? 'text-indigo-300' : 'text-indigo-600'}`}>
+        Live-Filter direkt auf Ergebnisbild &amp; Export
+      </p>
       <div className="grid grid-cols-1 gap-3">
         {sliders.map(({ key, label, min, max }) => (
           <div key={key} className={`p-3 rounded-xl border ${containerClass}`}>

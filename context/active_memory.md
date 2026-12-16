@@ -1,6 +1,6 @@
 # Active Memory – „The Vibe“ (AI Photo Studio)
 
-> **Letztes Update:** 2026-12-10  
+> **Letztes Update:** 2026-12-16  
 > **Verbindliche Basis:** [GEMINI.md](../GEMINI.md) (System-Verfassung Regeln 1–17)
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Aktueller Projekt- & Produktionsstatus
 
 - **Produktions-URL:** https://the-vibe-studio.netlify.app
-- **Aktiver Live-Deploy:** `6b1acb35d9f741642b06834d` (`https://6b1acb35d9f741642b06834d--the-vibe-studio.netlify.app`)
+- **Aktiver Live-Deploy:** `6b21eefe54611cec6b03be51` (`https://6b21eefe54611cec6b03be51--the-vibe-studio.netlify.app`)
 - **Netlify Site-ID:** `8533b38c-bcb5-4d6a-8817-6cb890a34ed5` (`the-vibe-studio`), lokal fest verknüpft in `.netlify/state.json` (Schutz gegen Fehl-Auflösung auf die übergeordnete `C:\Users\janzo\.netlify\state.json`, welche auf `sabo-bewerbung` zeigt).
 - **Aktiver KI-Stack (ohne Fal.ai, ohne externe GPU-Abhängigkeiten):**
   - Bildgenerierung / -bearbeitung (strikte 1-Call-Garantie, `2K`): `gemini-3.1-flash-image` (`Banana 2`, Standard) sowie umschaltbar auf `gemini-nano-banana-3` (`Banana 3 Minimal` mit `ThinkingLevel.MINIMAL`) in [App.tsx](../App.tsx), [services/geminiService.ts](../services/geminiService.ts), [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts)
@@ -83,9 +83,13 @@
 
 - **Paket-Manager:** Veraltete `bun.lock` entfernt (Backup gesichert); `npm` mit [package-lock.json](../package-lock.json) ist alleiniger Paket-Manager.
 - **Hinweis zu `HTTP 402 (RESOURCE_EXHAUSTED)` bei Google AI Studio:** Bedeutet aufgebrauchtes Prepaid-Guthaben unter `https://ai.studio/projects`. In [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) wird `HTTP 402` / `RESOURCE_EXHAUSTED` nun direkt abgefangen, bricht Fallbacks/Retries ab und liefert HTTP `402` mit eindeutigem Auflade-Hinweis ans UI.
-- **Aktueller Stand (10.12.2026):**
-  - Live-Stand `6b1acb35d9f741642b06834d` ist auf `https://the-vibe-studio.netlify.app` aktiv.
-  - Modell-Umschalter `KI-Modell (2K)` (`Banana 2` = `gemini-3.1-flash-image` vs. `Banana 3 Minimal` = `gemini-nano-banana-3` mit `ThinkingLevel.MINIMAL`) in [App.tsx](../App.tsx), [services/geminiService.ts](../services/geminiService.ts), [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) umgesetzt und lokal gegen `POST /api/edit-image` verifiziert (`banana2`: HTTP 200 in `15938 ms`; `banana3`: HTTP 200 in `10744 ms`).
+- **Aktueller Stand (16.12.2026):**
+  - Live-Stand `6b21eefe54611cec6b03be51` ist auf `https://the-vibe-studio.netlify.app` aktiv.
+  - Presets in [App.tsx](../App.tsx) bereinigt (11 Alt-Presets entfernt; neue Presets inkl. `Telekinetic Card Master (Männer)`, alle 16 getesteten Favoriten, `Studio-Shooting-Kleid`, `Yellow Portrait`, `Rotes-Kleid-High-Fashion`, `Stay Original`, `Hosenanzug Weiß`, `Studio-Sexy-Dark` sowie neue Kategorie `Frisur & Kontrollierte Edits` mit klickbaren Frisur-Tags eingebaut).
+  - `wantsHairChange` in [netlify/functions/edit-image.ts](../netlify/functions/edit-image.ts) und [server.ts](../server.ts) für reine Frisur-/Schnitt-Änderungen erweitert, ohne Schutz-Presets zu beeinflussen.
+  - `TECHNIK`-Panel auf echte CSS/Canvas-Live-Vorschau (`Helligkeit`, `Kontrast`, `Sättigung`) in [AdjustmentPanel.tsx](../components/AdjustmentPanel.tsx), [BeforeAfterSlider.tsx](../components/BeforeAfterSlider.tsx), [ResultDisplay.tsx](../components/ResultDisplay.tsx), [ZoomModal.tsx](../components/ZoomModal.tsx) und [SaveOptionsModal.tsx](../components/SaveOptionsModal.tsx) umgestellt; tote Regler und Prompt-Injektion entfernt.
+- **Vorheriger Stand (10.12.2026):**
+  - Live-Stand `6b1acb35d9f741642b06834d` (`c3fe597`): Modell-Umschalter `KI-Modell (2K)` (`Banana 2` = `gemini-3.1-flash-image` vs. `Banana 3 Minimal` = `gemini-nano-banana-3` mit `ThinkingLevel.MINIMAL`) umgesetzt und lokal verifiziert (`banana2`: HTTP 200 in `15938 ms`; `banana3`: HTTP 200 in `10744 ms`).
 - **Vorheriger Stand (26.11.2026):**
   - Strikte 1-Call-Garantie ohne stille Retries/Fallbacks sowie Entfernung von `duo_portrait` (`7fc9fca`); `.vscode/` in `.gitignore` (`8047930`).
   - PC-Ansicht (`xl:max-w-[1720px]`): 3-Spalten-Studio-Layout mit `sticky` Ergebnis-Spalte in [App.tsx](../App.tsx), umgebrochenen Kategorie-Chips auf Desktop, kontraststärkerer `8px`-`.custom-scrollbar` in [index.html](../index.html) und entferntem `Motion-Effekte (Video)`-UI-Block.

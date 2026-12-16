@@ -4,10 +4,11 @@ import BeforeAfterSlider from './BeforeAfterSlider';
 interface ZoomModalProps {
   src: string;
   originalSrc?: string;
+  imageFilter?: string;
   onClose: () => void;
 }
 
-const ZoomModal: React.FC<ZoomModalProps> = ({ src, originalSrc, onClose }) => {
+const ZoomModal: React.FC<ZoomModalProps> = ({ src, originalSrc, imageFilter, onClose }) => {
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +53,7 @@ const ZoomModal: React.FC<ZoomModalProps> = ({ src, originalSrc, onClose }) => {
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={onClose} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
       <div ref={containerRef} className="relative w-full h-full flex items-center justify-center overflow-hidden" onClick={(e) => e.stopPropagation()} onWheel={handleWheel} onMouseDown={handleMouseDown}>
         <div style={{ transform: `scale(${scale}) translate(${offset.x / scale}px, ${offset.y / scale}px)`, cursor: scale > 1 ? 'grab' : 'default', maxWidth: '90vw', maxHeight: '90vh', width: '100%', height: '100%' }} className="transition-transform duration-100 ease-out flex items-center justify-center">
-            {originalSrc ? <BeforeAfterSlider originalUrl={originalSrc} generatedUrl={src} className="max-w-full max-h-full w-full h-full object-contain" interactionMode="handle" /> : <img src={src} alt="Zoomed view" className="max-w-full max-h-full object-contain pointer-events-none" />}
+            {originalSrc ? <BeforeAfterSlider originalUrl={originalSrc} generatedUrl={src} className="max-w-full max-h-full w-full h-full object-contain" interactionMode="handle" imageFilter={imageFilter} /> : <img src={src} alt="Zoomed view" className="max-w-full max-h-full object-contain pointer-events-none" style={imageFilter ? { filter: imageFilter } : undefined} />}
         </div>
       </div>
       <div className="absolute top-4 right-4 flex gap-2"><button onClick={onClose} className="p-2 bg-gray-800/80 rounded-full hover:bg-gray-700 transition-colors"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg></button></div>

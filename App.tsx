@@ -74,14 +74,6 @@ High-fashion fine-art editorial portrait of the person from the photo keeping th
 NEGATIVE PROMPT: colorful butterflies, insect infestation, gross, horror, smile, cartoon, CGI, blurry`
         },
         {
-          name: "Salzwüste & Seidenbinde",
-          icon: "🏜️",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Surreal high-fashion editorial set in the vast cracked white expanse of the Badwater Basin salt flats under a clear, intense cobalt blue sky. The person from the photo is wearing an extravagant sculptural white ruffled couture top with voluminous ruffled sleeves. Their eyes are delicately wrapped in a crisp, multi-layered white silk blindfold, hands raised gracefully to touch the cheeks with neon-orange manicured nails. Hard, bright midday desert sunlight casting sharp, clean geometric shadows on the crystalline salt ground. Ultra-wide 24mm low-angle perspective, bold avant-garde high-concept fashion photography.
-NEGATIVE PROMPT: dirty sand, rain, clouds, regular clothing, smile, cartoon, blurry, low resolution`
-        },
-        {
           name: "Noir Western: Zigarre & Pferd",
           icon: "🚬",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
@@ -100,28 +92,12 @@ Ultra-realistic photorealistic portrait strictly based on the provided reference
 NEGATIVE PROMPT: smile, soft features, beauty filter, plastic skin, cartoon, CGI, distorted hands, extra fingers, face mismatch`
         },
         {
-          name: "Nasse Haut & Sonnenbrille",
-          icon: "💧",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Cinematic ultra-realistic close-up portrait of the person with wet, glossy, moisturized skin and damp hair, light rain naturally falling across the forehead. Fine water droplets cling to the face and eyelashes, enhancing realistic skin moisture and pores. The person lightly touches sleek rectangular dark sunglasses with the tip of a finger; tiny droplets are visible on the lens, catching bright light highlights. Dramatic low-key lighting with deep shadows sculpts the cheekbones and jawline. Wearing a black turtleneck sweater that blends seamlessly into a minimal dark background. The hand is highly detailed: defined knuckles, slim fingers, naturally visible veins, and a metallic silver ring with a black stone. Shot with an 85mm lens at f/1.4, ultra-shallow depth of field, razor-sharp focus on eyes and water droplets. Editorial fashion photography aesthetic, high-contrast tactile realism.
-NEGATIVE PROMPT: dry skin, smile, bright colorful background, distorted fingers, extra fingers, cartoon, plastic skin`
-        },
-        {
           name: "Black & Red Studio",
           icon: "🔴",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
 Fotorealistisches High-Fashion-Editorial der Person auf dem Foto in einem eleganten schwarzen Rollkragenpullover und einer markanten, dunklen rechteckigen Sonnenbrille. Sie steht selbstbewusst vor einem makellosen, tiefroten Studiohintergrund. Dramatische Studiobeleuchtung mit scharfem Chiaroscuro-Streiflicht akzentuiert die Gesichtskonturen, Wangenknochen und Lippen. Minimalistischer, satter Kontrast zwischen tiefem Schwarz und intensivem Karminrot. 85mm Festbrennweite, Vogue-Editorial-Niveau.
 NEGATIVE PROMPT: smile, teeth, faded colors, casual clothing, messy background, cartoon, 3D render`
-        },
-        {
-          name: "Schatten & Minimalismus Sony A7III",
-          icon: "📐",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-High-resolution studio photograph of the person from the original photo, dramatic interplay of geometric light and shadow, crisp lines and forms, sharp facial features and original hair preserved 1:1, UHD, shot on Sony A7III.
-NEGATIVE PROMPT: smile, soft features, beauty filter, plastic skin, cartoon, CGI, distorted hands, extra fingers, face mismatch`
         },
         {
           name: "Orange Rimlight & Frames",
@@ -140,14 +116,6 @@ Ultra-realistic dark avant-garde horror couture fashion editorial featuring the 
 NEGATIVE PROMPT: cheap halloween costume, zombie, gore, smile, cartoon, CGI, deformed face`
         },
         {
-          name: "Vintage Nonne & Apfel Editorial",
-          icon: "🍎",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Close-up studio portrait, the theme is vintage retro editorial, of the person from the uploaded photo as a beautiful nun holding an apple, preparing to eat it, she sits on a white couch in front of a black backdrop and poses for a vintage advertisement about shifting perceptions, editorial, gritty, powerful pose, she bends and poses in a realistic but high-fashion way, high-fashion, in the style of a Vogue fashion magazine cover that showcases strong female energy
-NEGATIVE PROMPT: smile, teeth, cartoon, 3D render, distorted fingers, extra limbs, blurry face, face mismatch`
-        },
-        {
           name: "Studio Barhocker & Anzug",
           icon: "🪑",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
@@ -162,6 +130,71 @@ NEGATIVE PROMPT: smile, colorful studio, distorted hands, extra legs, cheap suit
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
 Studio photograph of the person from the reference photo sitting on a simple raw wooden box, leaning slightly forward toward the camera with elbows resting on knees and hands loosely clasped. Wearing an open black shirt over dark undershirt, black tailored trousers and black sneakers, subtle silver wrist jewelry. Seamless matte black studio backdrop. Eye-level shot, full-body composition, soft even studio lighting creating gentle shadows beneath the box. Shot with a 50mm lens, refined fashion magazine tone.
 NEGATIVE PROMPT: smile, cluttered room, bright lights, distorted feet, extra fingers, cartoon`
+        },
+        {
+          name: "Stilvolles Dark Editorial",
+          icon: "🎃",
+          prompt: `Bearbeite das hochgeladene Porträt zu einem stilvollen Halloween-Editorial. Lass das Gesicht erkennbar. Füge ein raffiniertes dunkles Gothic Outfit, kerzenbeleuchtete Schatten, gedämpfte Herbstfarben, leichten atmosphärischen Dunst und ein dezentes gotisches Requisit hinzu. Vermeide Gore und Kostümladen-Styling. Fotorealistisch, Cinematisch, Ganzkörper.`
+        },
+        {
+          name: "High-Fashion Studio",
+          icon: "🖤",
+          prompt: `Bearbeite das hochgeladene Porträt zu einem High-Fashion-Studiobild. Halte Gesicht und Körper erkennbar. Füge ein strukturiertes schwarz monochromes Outfit, markante geometrische Schatten, einen gedeckten Hintergrund, scharfes Editorial-Framing sowie realistische Stoff- und Hauttextur hinzu. Ganzkörper, Cinematisch, Fotorealistisch.`
+        },
+        {
+          name: "High-Fashion Studioporträt",
+          icon: "📸",
+          prompt: `Bearbeite das hochgeladene Porträt zu einem High-Fashion-Studiobild. Halte Gesicht und Körper erkennbar. Füge ein strukturiertes monochromes Outfit, markante geometrische Schatten, einen gedeckten Hintergrund, scharfes Editorial-Framing sowie realistische Stoff- und Hauttextur hinzu.`
+        },
+        {
+          name: "Stylisch Dachterrasse",
+          icon: "🥂",
+          prompt: `Style das hochgeladene Foto als elegante Neujahrs-Dachterrassen-Fotografie um. Erhalte Gesicht und Pose. Füge ein strukturiertes schwarz monochromes Outfit, entfernte goldene Feuerwerke, weiches Stadt-Bokeh, realistisches Nachtlicht und eine festliche Stimmung ohne visuelle Unruhe hinzu. Cinematisch.`
+        },
+        {
+          name: "Blut der Braut",
+          icon: "👰",
+          prompt: `Ein ultrarealistisches, düsteres Avantgarde-Horror-Couture-Modeeditorial mit der Person aus dem Referenzfoto. Das Gesicht nicht berühren. Die Person trägt ein opulentes, abgenutztes viktorianisches Brautkleid aus antiker elfenbeinfarbener Spitze, Seide und besticktem Tüll, verziert mit zarten Kristallperlen. Feine, kunstvoll arrangierte Spritzer von arteriellem, karmesinrotem Blut zieren das Mieder und den Ausschnitt – ganz im Stil einer High-Fashion-Ästhetik. Ein zarter, zerfetzter Spitzenschleier umrahmt das Haar, aus dem einige einzelne Strähnen herausfallen. Stimmungsvolle Chiaroscuro-Studiobeleuchtung; natürliche Hauttöne und die ursprüngliche Haarstruktur bleiben erhalten. Aufgenommen mit einem 50-mm-Objektiv (Blende f/1.4) und geringer Schärfentiefe, vor der Kulisse einer düsteren, verfallenden Kathedrale, die in sanfte Schatten übergeht. Ein filmisches, poetisches und eindringliches Luxus-Editorial-Porträt. Dramatische Ganzkörperaufnahme: Die gesamte Person ist von Kopf bis Fuß zu sehen, einschließlich der Schuhe und des Kontakts zum Boden.`
+        },
+        {
+          name: "Monochromes Fine Art",
+          icon: "🎞️",
+          prompt: `Verwandle das hochgeladene Foto in ein silberreiches monochromes Galerieporträt. Bewahre Alter und Gesichtscharakter des Motivs. Nutze skulpturales Oberlicht, einen matten anthrazitfarbenen Hintergrund, Mittelformat-Details, sanftes Highlight-Roll-off und zurückhaltendes Korn.`
+        },
+        {
+          name: "Rose Portrait",
+          icon: "🌸",
+          prompt: `Die Frau aus dem Originalfoto sitzt mit exakt identischen Gesichtszügen und unverändertem Ausdruck in einem locker fallenden Pastellanzug auf einem Tisch in ihrem luxuriösen Büro. Dahinter dominiert ein großformatiges, ausdrucksstark gemaltes Porträt derselben Person in dynamischen Pinselstrichen aus Rosa, Pfirsich und Beige bei sanftem Tageslicht.`
+        },
+        {
+          name: "Geburtstag",
+          icon: "🎂",
+          prompt: `Bei einer luxuriösen, gemütlichen Geburtstagsparty am Abend sitzt die Person aus dem Originalfoto mittig und entspannt auf dem Sofa. Die Vogelperspektive von oben zeigt den Partyraum samt Couchtisch, während die Person mit ihren originalgetreuen Gesichtszügen, unverändertem Hautton und gleichbleibendem Ausdruck zur Kamera hinaufblickt.`
+        },
+        {
+          name: "Studio-Shooting-Kleid",
+          icon: "👗",
+          prompt: `Ganzkörper-Studioaufnahme der Person aus dem Foto mit exakt beibehaltener Gesichtsidentität und Mimik, sitzend im Dreiviertelwinkel auf einem mattschwarzen Würfel mit überkreuzten Knöcheln. Sie trägt ein figurbetontes, dunkelgrünes, schulterfreies Rippstrickkleid mit Beinschlitz, passende grüne Pumps und edles Make-up vor einem anthrazitfarbenen Studiohintergrund in weichem, modellierendem Licht. Fotorealistisch.`
+        },
+        {
+          name: "Yellow Portrait",
+          icon: "💛",
+          prompt: `High-fashion studio close-up portrait from the chest up of the person from the reference photo against a smooth, vibrant egg-yellow to golden-orange studio backdrop. Facial structure, skin tone, original hair color and hairstyle preserved with maximum fidelity, hair gently flowing as if caught in a subtle studio breeze. Wearing a dark black blouse or blazer with a soft V-neckline and a thin gold or silver pendant necklace, plus large modern sunglasses with bright yellow frames and light yellow-orange tinted lenses (eyes and dramatic black eyeliner clearly visible behind the lenses, no glare reflections). Confident frontal gaze with defined eyebrows and matte brick-red to terracotta lipstick. Soft overhead beauty-dish studio lighting creating clean pop-art contrast and natural skin glow.`
+        },
+        {
+          name: "Rotes-Kleid-High-Fashion",
+          icon: "💃",
+          prompt: `Die Person auf dem Foto steht mit originaler Gesichtsidentität und Mimik auf einer sonnigen Felsklippe am tiefblauen Meer. Sie trägt ein trägerloses, scharlachrotes Satinkleid mit hohem Seitenschlitz und einer außergewöhnlich langen Schleppe, die vom starken Wind erfasst in großen schwungvollen Wellen und Falten dramatisch nach links durch das Bild weht, während beide Arme sanft über dem Kopf gekreuzt sind. Ihr Haar weht im natürlichen Sonnenlicht vor dem Horizont.`
+        },
+        {
+          name: "Hosenanzug Weiß",
+          icon: "🤍",
+          prompt: `Eine selbstbewusste Frau in einem schwarzen Hosenanzug sitzt elegant auf einem luxuriösen weißen Stuhl, der ihre anmutige Figur zur Geltung bringt; ihre rechte Hand ruht sanft unter dem Kinn. Ihre originalen Gesichtszüge kommen durch hochwertige, filmische Beleuchtung besonders gut zur Geltung. Vor einem rein weißen Hintergrund mit dezentem Kunstwerk steht neben dem Stuhl ein moderner weißer Beistelltisch mit einer schwarzen Kaffeetasse und einer stilvollen Lampe. Fotorealistisch.`
+        },
+        {
+          name: "Studio-Sexy-Dark",
+          icon: "🔥",
+          prompt: `Filmreifes Porträt: Die Frau auf dem Originalfoto trägt ein gewagtes, figurbetontes Outfit – ein tief ausgeschnittenes Lederkorsett oder einen Rock mit hohem Schlitz, kombiniert mit auffälligen High Heels und schimmernden Akzenten auf der Haut. Die Szene ist in ein dramatisches, strukturiertes dunkelgraues Studio-Lichtsetting eingebettet, mit warmem Gegenlicht und weichen Schatten. Ihre Pose wirkt kraftvoll und selbstbewusst: eine Hüfte leicht angewinkelt, der Blick intensiv direkt in die Kamera gerichtet. Detailreiche Studio-Ästhetik mit weichem Bokeh und filmischen Kontrasten. Fotorealistisch, dramatisch.`
         }
     ],
     "Cinematic & Filmstills": [
@@ -222,14 +255,6 @@ Unaufdringliches Studio-Porträt der Person auf dem Foto, die in die Kamera blic
 NEGATIVE PROMPT: bright overall lighting, smile, teeth, colorful background, cartoon, 3D render`
         },
         {
-          name: "Smoker im Decay-Room",
-          icon: "🚬",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Filmische Fotografie der Person auf dem Originalfoto als Silhouette, sitzend auf einem abgenutzten Sofa und rauchend. Dichter, grünlich-gelber Rauch umhüllt Kopf und Schultern. Sie befindet sich in einem heruntergekommenen, atmosphärischen Zimmer, durch dessen schmutziges Fenster rechts helles Umgebungslicht fällt. Düstere, introspektive Atmosphäre, sichtbare Staubpartikel im Lichtstrahl, geringe Schärfentiefe, analoges 35mm Filmkorn, roher Realismus.
-NEGATIVE PROMPT: modern luxury room, smile, clean room, vapor, cartoon, CGI`
-        },
-        {
           name: "Polizei-Station Paderborn",
           icon: "🚓",
           prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
@@ -238,12 +263,29 @@ Erstelle ein realistisches, hochdetailliertes Foto vom Inneren einer deutschen P
 NEGATIVE PROMPT: smile, American police, cartoon, 3D render, blurred face, distorted hands`
         },
         {
-          name: "Central Park 90s Bank",
-          icon: "🍂",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Im New York der 1990er Jahre sitzt Die Person auf dem Originalfoto auf einer Bank im Central Park, bekleidet mit einem beigen Strickoberteil und einer Hose; eine Take-away-Box liegt auf ihrem Schoß, während sie in der einen Hand ein Sandwich hält und mit der anderen in Unterlagen blättert. Hinter ihr verschwimmen die herbstlich goldenen Bäume und vorbeilaufende Jogger zu weichen Konturen, während das seitliche Nachmittagslicht durch das Laub fällt und ein Muster aus Lichtflecken und Schatten erzeugt.
-NEGATIVE PROMPT: smile, modern smartphones, distorted hands, extra fingers, cartoon, 3D render, face mismatch`
+          name: "Telekinetic Card Master (Männer)",
+          icon: "🃏",
+          prompt: `Ein junger Mann mit dunklem Haar (Gesichtszüge und Hautton bleiben exakt erhalten; markante Gesichtszüge) trägt einen schwarzen Kapuzenpullover und sitzt in einer rustikalen Holznische. Er starrt intensiv in die Kamera; eine Hand stützt sein Kinn, während die andere nach vorne ausgestreckt ist – als würde er Telekinese einsetzen. Dutzende Spielkarten schweben um ihn herum in der Luft, festgehalten in einer dynamischen Zeitlupenaufnahme mit dezenter Bewegungsunschärfe. Im Hintergrund sind vertikale Holzpaneele sowie ein gerahmtes Foto eines Mannes beim Kartenspielen zu sehen.`
+        },
+        {
+          name: "Weihnachtsmann",
+          icon: "🎅",
+          prompt: `Cinematic side-profile shot of a reluctant Santa Claus running away frantically down a cobblestone street, looking back in sheer panic because he is completely exhausted by Christmas, dynamic motion blur on Santa. Chasing right behind him is a determined ordinary man carrying the heavy burlap sack full of gifts over his shoulder, desperately trying to get it back. The scene is captured from a low angle, giving an imposing scale and expansive epic landscape view of a charming old European village at dusk. Dramatic chiaroscuro lighting, warm golden hour earth tones mixed with cool winter shadows, volumetric light rays cutting through the crisp air, cozy yet chaotic atmosphere, highly detailed textures, photorealistic. Ganzkörper-Aufnahme (Full Body Shot): Die gesamte Person ist von Kopf bis Fuß vollständig im Bild sichtbar inklusive Schuhe und Bodenkontakt.`
+        },
+        {
+          name: "Weihnachtsmarkt",
+          icon: "🎄",
+          prompt: `Verwandle das hochgeladene Porträt in ein Foto auf einem verschneiten Weihnachtsmarkt. Behalte das Gesicht, die Körperform, die Pose und den Ausdruck der Person bei. Füge Holzstände, Papier-Sternlaternen, einen tiefroten Schal, leichten Schneefall und warme Spiegelungen von nahegelegenen Schaufenstern hinzu. Halte den Hautton wie im Original und die Szene glaubwürdig genug für eine Feiertagskarte. Fotorealistisch, Cinematisch.`
+        },
+        {
+          name: "Kirche Dark",
+          icon: "⛪",
+          prompt: `Verwandle das Bild in eine warme, authentische 50mm-Kirchen-Fotografie mit feinem Filmkorn, Licht und Schatten und Hellblautönen im späten Tageslicht. Gesicht, Mimik und Identität der abgebildeten Person bleiben dabei vollständig unverändert erhalten. Die Kleidung wirkt Gothic und die Komposition besitzt die dezente Dramatik einer Freihandaufnahme. 50mm f/1.8, Barock, Dramatisch, Cinematisch, Surreal. Ganzkörper-Aufnahme (Full Body Shot): Die gesamte Person ist von Kopf bis Fuß vollständig im Bild sichtbar inklusive Schuhe und Bodenkontakt.`
+        },
+        {
+          name: "Dunkler Engel",
+          icon: "🖤",
+          prompt: `Erstelle eine hyperrealistische, vertikale filmische Aufnahme eines grübelnden gefallenen Engels in einem Zustand stiller Verzweiflung. Die Figur – die Person im Bild – kauert auf der Kante einer verwitterten hölzernen Kirchenbank im Inneren einer dunklen, verfallenen gotischen Kathedrale. Sie besitzt gewaltige, schillernde Flügel mit schwarzen Federn, die vom Regen durchnässt und schwer sind und den Körper einrahmen. Die Person im Bild trägt eine dünne, durchnässte schwarze Bluse, die eng am Körper anliegt, sowie eine nasse schwarze Hose. Regen strömt von der Gewölbedecke herab; kristallklare Tropfen perlen auf der Haut und dem Kopf der Figur. Aufgenommen mit einer Arri Alexa 65 und einem 50-mm-Objektiv, Blende f/1.4. Extrem detailreiche Texturen: Wasserläufe auf der Haut, einzelne nasse Federstrukturen und die Maserung des feuchten Holzes. Die Beleuchtung ist atmosphärisch und kontrastreich; kühles, blaues Umgebungslicht fällt durch kunstvolle, zerbrochene Buntglasfenster im Hintergrund ein. Fotorealistisch, filmisches Color Grading, düstere Atmosphäre, volumetrischer Regen, Surreal.`
         }
     ],
     "Urban & Streetstyle": [
@@ -254,30 +296,6 @@ NEGATIVE PROMPT: smile, modern smartphones, distorted hands, extra fingers, cart
 IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
 High-end fashion editorial street-style photograph of the person from the original photo, walking forward along a European city sidewalk at dusk. Confident mid-stride pose walking forward, face angled toward the lens with the exact direct gaze, head angle and eye contact from the reference portrait photo, one hand holding a black takeaway coffee cup, the other tucked in a trouser pocket. Wearing a relaxed grey linen shirt with visible fabric texture, rolled-up sleeves, undone top buttons, loose charcoal trousers, and clean white sneakers. Hip-level angle tilting slightly upward on a 50mm portrait prime lens. Deep evening twilight with warm ambient glow spilling from café windows, cinematic bokeh, muted charcoal and warm amber color grade.
 NEGATIVE PROMPT: smile, turned head, side profile, looking away from camera, blurred face, altered identity, sunny midday, suit and tie, cartoon, CGI`
-        },
-        {
-          name: "Aufzug & Coffee Noir",
-          icon: "☕",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Cinematic fashion shot of the person from the photo standing casually inside a sleek, modern elevator with reflective brushed metal and dark mirror walls. Wearing an all-black tailored suit with open collar, dark sunglasses, holding a black take-away coffee cup. Elegant, confident and edgy street-editorial style with a mysterious atmosphere. Dim ambient lighting with crisp geometric white neon light bands on the elevator ceiling casting subtle directional shadows. 35mm lens, sharp reflections, high-fashion urban look.
-NEGATIVE PROMPT: smile, colorful elevator, dirty glass, cartoon, deformed hands, extra fingers`
-        },
-        {
-          name: "Beton-Terrasse Streetwear",
-          icon: "🛹",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Create a photo of the person from the original photo walking forward on a smooth concrete patio, captured mid-stride. Wearing a matching slate black heavyweight cotton set: oversized boxy t-shirt and drawstring shorts ending above the knee, paired with tall white crew socks and chunky white sneakers. Black wraparound sunglasses cover the eyes. Background shows modern dark architectural columns and softly blurred green trees. Hip-height camera angle shooting slightly upward, strong natural sunlight creating crisp ground shadows. Cool blue-grey palette, shot on 35mm lens.
-NEGATIVE PROMPT: formal wear, smile, looking down, cloudy weather, cartoon, plastic skin`
-        },
-        {
-          name: "Streetwear Vans & Caprihose",
-          icon: "👟",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Modefotografie, Frontschuss, Die Person auf dem Original Foto , Zufällige Abstufung Farbe lose Passform T-Shirt, gedeckte dunkelgraue Caprihose, Rote Farbe Vans Oldschool Sneakers, Schuss von vorne,  Kamera Canon EOS-1D X Mark III, in einem niedrigen Winkel eingestellt, um die Hosenform und die Details zu erfassen, Öffnung von f/5.6 auf das Modell zu konzentrieren, lebendiger künstlerischer Dunkelheitshintergrund, Zurückhaltend, Top-down-Pin-Lichteinstellung, hoher Kontrast, realistisch, UHD, Reiche Details --ar 9:16 --v 6.1
-NEGATIVE PROMPT: smile, blurry face, face mismatch, distorted shoes, extra limbs, cartoon, 3D render`
         },
         {
           name: "Urban Courtyard & Hochhäuser",
@@ -320,22 +338,16 @@ Ein filmisches Porträt der Person auf dem Foto mit vom Wind leicht bewegtem Haa
 NEGATIVE PROMPT: smile, static train, bright daylight, cartoon, plastic skin, distorted hands`
         },
         {
-          name: "Urban Streetstyle 35mm",
-          icon: "🏙️",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Stylisches Urban-Porträt in einer modernen europäischen Metropole. Lässige Streetwear-Jacke, unscharfe Stadtlichter und Schaufenster im Hintergrund, stylische Atmosphäre, natürlicher 35mm-Fotolook mit feiner Filmkörnung und authentischer Hauttextur.
-NEGATIVE PROMPT: smile, staged studio background, cartoon, CGI, oversaturated`
+          name: "Stay Original",
+          icon: "🧡",
+          prompt: `Editorial-Studioaufnahme einer Frau, die im Schneidersitz auf einem hohen Hocker sitzt; ihre Arme ruhen entspannt. Sie trägt ein einfarbiges, oranges Outfit (Kapuzenkleid, Sneaker) vor einer strukturierten, orangefarbenen Ton-in-Ton-Studiowand. Im oberen Bereich findet sich ein Schriftzug in fetten, weißen Lettern: „STAY ORIGINAL.“ Minimalistische, moderne Streetwear-Ästhetik.`
         }
     ],
     "Surreal & Avantgarde": [
         {
-          name: "Edgy Mashup: Jacke & Hut",
-          icon: "🎩",
-          prompt: `👄 MOUTH_LOCK: If mouth is closed, keep it sealed. No smile. No teeth.
-IDENTITY_SHIELD: 100% face match, biometric lock active, identity preservation priority, preserve exact facial features, maintenance of original identity 100%, facial geometry unchanged. DO NOT CHANGE THE FACE.
-Die Person auf dem Originalfoto, die eine enge schwarze Jacke und einen Hut trägt, im Stil des Mashups von Stilen, Hellgrau und helle Bronze, Edgy, Soft-Fokus-Technik, dunkelweiß und dunkelcyan, weiche Kanten, Auffällig --ar 36:53 --stylize 750 --v 6
-NEGATIVE PROMPT: smile, colorful, messy background, distorted anatomy, cartoon, 3D render, altered face`
+          name: "Kristall-Diamanten-Pferd",
+          icon: "💎",
+          prompt: `Erstelle ein hyperrealistisches Bild meines Gesichts, nahtlos in Beyoncés Körper aus ihrer Renaissance-Szene mit dem silbernen Kristallpferd integriert. Sie sitzt auf einem funkelnden silbernen Kristallpferd und hält einen futuristischen silbernen Kristallbogen mit Pfeil und Bogen. Dramatische Scheinwerferbeleuchtung, glamouröser Fashion-Editorial-Stil, hohe Detailgenauigkeit, überall silberne und reflektierende Texturen. Achte darauf, dass alle Kristalle wie Swarovski-Kristalle aussehen. Platziere die Swarovski-Kristalle auf dem Pferd und dem Bogen mit Pfeil und Bogen. Hebe meinen Kopf leicht an und trage ein dezentes, aber dennoch ausdrucksstarkes Make-up mit einem hellrosa Lippenstift. Achte darauf, dass es die Szene mit den Overknee-Stiefeln, dem Rollkragenpullover und dem vollständigen Bild des Pferdes ist.`
         },
         {
           name: "Asche-Rabe & Rauch",
@@ -456,6 +468,53 @@ NEGATIVE PROMPT: smile, tropical beach, cartoon, CGI, fake mountains`
           icon: "🎬",
           prompt: `Klassisches Schwarz-Weiß Porträt im Fotostudio, hoher Kontrast, dramatische Beleuchtung mit Rembrandt-Lichtdreieck auf der Wange, zeitlos, tiefgründig und elegant.`
         }
+    ],
+    "Frisur & Kontrollierte Edits": [
+        {
+          name: "Outfit-Ersatz: Kamelmantel",
+          icon: "🧥",
+          prompt: `Bearbeite das hochgeladene Foto und lass Person, Gesicht, Pose, Körperproportionen und Hintergrund unverändert. Ersetze nur das Outfit durch einen taillierten kamelfarbenen Mantel, ein weißes Hemd, dunkle Hosen und minimale Accessoires. Passe es an das ursprüngliche Licht und die Stoffschatten an.`
+        },
+        {
+          name: "Outfit-Ersatz: Schwarzer Ledermantel",
+          icon: "🖤",
+          prompt: `Bearbeite das hochgeladene Originalfoto und lass Person, Gesicht, Pose, Körperproportionen und Hintergrund unverändert. Ersetze nur das Outfit durch einen taillierten schwarzen Ledermantel, ein weißes Hemd, dunkle Hosen und minimale Accessoires. Passe es an das ursprüngliche Licht und die Stoffschatten an.`
+        },
+        {
+          name: "Sauberer Hintergrundtausch",
+          icon: "🖼️",
+          prompt: `Bearbeite das hochgeladene Foto und lass das Motiv exakt wie fotografiert. Ersetze nur den Hintergrund durch eine warme minimalistische Studiowand, einen weichen Bodenschatten und diffuses Tageslicht. Passe die neue Lichtrichtung an das ursprüngliche Motiv an.`
+        },
+        {
+          name: "Frisur: Schulterlang (Originalfarbe)",
+          icon: "💇",
+          prompt: `Die Person auf dem Foto behält ihre originale Gesichtsidentität, Mimik, ihr Alter und den Hintergrund exakt bei. Ändere das Haar zu einer schulterlangen, lebendig strukturierten Frisur in der bestehenden Haarfarbe. Beachte dabei den ursprünglichen Haaransatz, die Strähnenrichtung und die natürliche Dichte für ein absolut fotorealistisches Porträt.`
+        },
+        {
+          name: "Frisur: Kinnlanger Bob (Originalfarbe)",
+          icon: "💇‍♀️",
+          prompt: `Verwende das hochgeladene Porträt als Referenz und lass Gesicht, Ausdruck, Alter und Hintergrund unverändert. Zeige eine kinnlange, strukturierte Bob-Frisur in der vorhandenen Haarfarbe des Motivs. Beachte den ursprünglichen Haaransatz, die Strähnenrichtung und die natürliche Dichte.`
+        },
+        {
+          name: "Frisur: Lang, Glatt & Blond",
+          icon: "👱‍♀️",
+          prompt: `Verwende das hochgeladene Porträt als Referenz und lass Gesicht, Ausdruck, Alter und Hintergrund unverändert. Zeige eine lange, glatte Frisur in blonder Haarfarbe. Beachte den ursprünglichen Haaransatz, die Strähnenrichtung und die natürliche Dichte.`
+        },
+        {
+          name: "Frisur: Goldener Schnitt (Auto)",
+          icon: "✨",
+          prompt: `Analysiere dieses Foto bezüglich Gesichtsform und Typ. Generiere ein fotorealistisches Porträt mit Cinematic Lighting der abgebildeten Person, aber mit der Frisur, die nach ästhetischen Standards (Goldener Schnitt) am besten zu dieser Gesichtsform passt. Hoher Identitätserhalt des Gesichts, Fokus auf Haare und Gesamtwirkung.`
+        },
+        {
+          name: "Frisur: Frauen (Goldener Schnitt)",
+          icon: "👩",
+          prompt: `Analysiere dieses Foto bezüglich Gesichtsform und Typ. Generiere ein fotorealistisches Porträt mit Cinematic Lighting der abgebildeten Person nach ästhetischen Standards (Goldener Schnitt) mit hohem Identitätserhalt des Gesichts und folgender neuer Frisur: Italian Bob.`
+        },
+        {
+          name: "Frisur: Männer (Goldener Schnitt)",
+          icon: "👨",
+          prompt: `Analysiere dieses Foto bezüglich Gesichtsform und Typ. Generiere ein fotorealistisches Porträt mit Cinematic Lighting der abgebildeten Person nach ästhetischen Standards (Goldener Schnitt) mit hohem Identitätserhalt des Gesichts und folgender neuer Frisur: Textured Crop.`
+        }
     ]
 };
 
@@ -485,8 +544,13 @@ const MOTION_EFFECTS: Record<string, { name: string, prompt: string, icon: strin
     "cinematicPush": { name: "Kino-Schub (16:9)", icon: "➡️", prompt: "Ein langsamer kinoreifer Schub nach vorne, wie eine Kamerabewegung.", aspectRatio: '16:9' },
 };
 
-const DEFAULT_ADJUSTMENTS: Adjustments = { brightness: 0, contrast: 0, saturation: 0, vibrance: 0, structure: 0, faceLight: 0, dodge: 0, burn: 0 };
+const DEFAULT_ADJUSTMENTS: Adjustments = { brightness: 0, contrast: 0, saturation: 0 };
 const DEFAULT_MAKEUP: MakeupState = { lashes: '', eyeliner: '', lipstick: '', eyeshadow: '', blush: '', skin: '' };
+
+const HAIR_STYLE_TAGS = [
+  { group: 'Frauen', items: ['Pony', 'Italian Bob', 'Kitty Cut', 'Birkin Bangs', 'Kurzhaarfrisur', 'Long Layers', 'Blunt Bob', 'Pixie Cut', 'Glatze'] },
+  { group: 'Männer', items: ['Soft Mullet', 'Mod Cut', 'Textured Crop', 'Buzz Cut', 'Side Part', 'Crew Cut', 'Quiff', 'Glatze'] },
+];
 
 const MOOD_TAGS = [
   { label: 'Cinematisch', keyword: 'Cinematisch' },
@@ -648,6 +712,26 @@ const App: React.FC = () => {
     const chosen = candidates[Math.floor(Math.random() * candidates.length)] || SURPRISE_PROMPTS[0];
     setMotionEffect(null);
     setPrompt(chosen);
+  };
+
+  const handleSelectHairStyleTag = (styleName: string) => {
+    setMotionEffect(null);
+    setPrompt(prev => {
+      const current = prev.trim();
+      if (!current) {
+        return `Verwende das hochgeladene Porträt als Referenz und lass Gesicht, Ausdruck, Alter und Hintergrund unverändert. Ändere die Frisur zu: ${styleName}. Beachte den ursprünglichen Haaransatz und die natürliche Dichte.`;
+      }
+      if (/folgender neuer Frisur:\s*[^.\n]+/i.test(current)) {
+        return current.replace(/folgender neuer Frisur:\s*[^.\n]+/i, `folgender neuer Frisur: ${styleName}`);
+      }
+      if (/Frisur\s*=\s*[^.\n]+/i.test(current)) {
+        return current.replace(/Frisur\s*=\s*[^.\n]+/i, `Frisur: ${styleName}`);
+      }
+      if (/Neue Frisur:\s*[^.\n]+/i.test(current)) {
+        return current.replace(/Neue Frisur:\s*[^.\n]+/i, `Neue Frisur: ${styleName}`);
+      }
+      return `${current.replace(/[.,]\s*$/, '')}. Neue Frisur: ${styleName}.`;
+    });
   };
 
   const handleToggleMoodTag = (keyword: string) => {
@@ -821,16 +905,8 @@ const App: React.FC = () => {
       setResults(resultsList);
 
       const makeupDetails = Object.values(makeup).filter(Boolean).join(', ');
-      const techDetails = [
-        adjustments.brightness !== 0 ? `Helligkeit: ${adjustments.brightness > 0 ? '+' : ''}${adjustments.brightness}%` : null,
-        adjustments.contrast !== 0 ? `Kontrast: ${adjustments.contrast > 0 ? '+' : ''}${adjustments.contrast}%` : null,
-        adjustments.saturation !== 0 ? `Sättigung: ${adjustments.saturation > 0 ? '+' : ''}${adjustments.saturation}%` : null,
-        adjustments.faceLight !== 0 ? `Gesichtsbeleuchtung: ${adjustments.faceLight > 0 ? '+' : ''}${adjustments.faceLight}%` : null,
-        adjustments.structure !== 0 ? `Detailschärfe: ${adjustments.structure > 0 ? '+' : ''}${adjustments.structure}%` : null,
-      ].filter(Boolean).join(', ');
 
       let baseFinalPrompt = prompt.trim();
-      if (techDetails) baseFinalPrompt += `. Belichtungs-Parameter: ${techDetails}`;
       if (makeupDetails) baseFinalPrompt += `. Kosmetik-Details: ${makeupDetails}`;
       if (sceneFraming) {
         const activeOpt = FRAMING_OPTIONS.find(o => o.id === sceneFraming);
@@ -903,18 +979,8 @@ const App: React.FC = () => {
               }
 
               const makeupDetails = Object.values(makeup).filter(Boolean).join(', ');
-              const techDetails = [
-                adjustments.brightness !== 0 ? `Helligkeit: ${adjustments.brightness > 0 ? '+' : ''}${adjustments.brightness}%` : null,
-                adjustments.contrast !== 0 ? `Kontrast: ${adjustments.contrast > 0 ? '+' : ''}${adjustments.contrast}%` : null,
-                adjustments.saturation !== 0 ? `Sättigung: ${adjustments.saturation > 0 ? '+' : ''}${adjustments.saturation}%` : null,
-                adjustments.faceLight !== 0 ? `Gesichtsbeleuchtung: ${adjustments.faceLight > 0 ? '+' : ''}${adjustments.faceLight}%` : null,
-                adjustments.structure !== 0 ? `Detailschärfe: ${adjustments.structure > 0 ? '+' : ''}${adjustments.structure}%` : null,
-              ].filter(Boolean).join(', ');
 
               let finalPrompt = prompt.trim();
-              if (techDetails) {
-                finalPrompt += `. Belichtungs-Parameter: ${techDetails}`;
-              }
               if (makeupDetails) {
                 finalPrompt += `. Kosmetik-Details: ${makeupDetails}`;
               }
@@ -1082,6 +1148,9 @@ const App: React.FC = () => {
   };
 
   const isDark = theme === 'dark';
+  const liveImageFilter = (adjustments.brightness !== 0 || adjustments.contrast !== 0 || adjustments.saturation !== 0)
+    ? `brightness(${100 + adjustments.brightness}%) contrast(${100 + adjustments.contrast}%) saturate(${100 + adjustments.saturation}%)`
+    : undefined;
   const categories = ['Alle', ...Object.keys(STUDIO_PRESETS)];
   const activePresets = selectedCategory === 'Alle' 
     ? STUDIO_PRESETS 
@@ -1514,6 +1583,39 @@ const App: React.FC = () => {
                             </div>
                         </div>
 
+                        {/* Klickbare Frisur-Tags im Frisur-/Edit-Bereich */}
+                        {(selectedCategory === 'Frisur & Kontrollierte Edits' || /frisur|haar|bob|glatze|mullet/i.test(prompt)) && (
+                            <div className="flex flex-col gap-1.5 pt-1">
+                                <span className={`text-[9px] font-bold uppercase tracking-wider ${isDark ? 'text-pink-300' : 'text-pink-600'}`}>
+                                    💇 Frisur-Auswahl (Klicken zum Setzen)
+                                </span>
+                                <div className="flex flex-col gap-1">
+                                    {HAIR_STYLE_TAGS.map(group => (
+                                        <div key={group.group} className="flex flex-wrap items-center gap-1">
+                                            <span className="text-[8.5px] font-black uppercase opacity-50 mr-1">{group.group}:</span>
+                                            {group.items.map(styleName => {
+                                                const isActive = prompt.toLowerCase().includes(styleName.toLowerCase());
+                                                return (
+                                                    <button
+                                                        key={`${group.group}-${styleName}`}
+                                                        type="button"
+                                                        onClick={() => handleSelectHairStyleTag(styleName)}
+                                                        className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold transition-all border ${
+                                                            isActive
+                                                                ? 'bg-pink-600 text-white border-pink-400 shadow-sm'
+                                                                : (isDark ? 'bg-black/40 border-white/10 text-gray-300 hover:bg-gray-800' : 'bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200')
+                                                        }`}
+                                                    >
+                                                        {styleName}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
                         <div className="relative">
                             <textarea 
                                 value={prompt} 
@@ -1661,6 +1763,7 @@ const App: React.FC = () => {
                         onFeedback={handleFeedback}
                         onCreateVariation={handleCreateVariation}
                         variationLoadingIndex={variationLoadingIndex}
+                        imageFilter={liveImageFilter}
                         isDarkMode={isDark} 
                     />
                 </div>
@@ -1668,8 +1771,8 @@ const App: React.FC = () => {
         </main>
       </div>
 
-      {zoomedImage && <ZoomModal src={zoomedImage.src} originalSrc={zoomedImage.originalSrc} onClose={() => setZoomedImage(null)} />}
-      {saveModalData && <SaveOptionsModal data={saveModalData} onClose={() => setSaveModalData(null)} />}
+      {zoomedImage && <ZoomModal src={zoomedImage.src} originalSrc={zoomedImage.originalSrc} imageFilter={liveImageFilter} onClose={() => setZoomedImage(null)} />}
+      {saveModalData && <SaveOptionsModal data={saveModalData} imageFilter={liveImageFilter} onClose={() => setSaveModalData(null)} />}
       {imageToCrop && <CropModal imageToCrop={imageToCrop} onClose={() => setImageToCrop(null)} onCropSave={(f, i) => { setImages(prev => { const upd = [...prev]; const existingRole = prev[i]?.role; if (prev[i]?.url) URL.revokeObjectURL(prev[i].url); upd[i] = {file: f, url: URL.createObjectURL(f), name: f.name, role: existingRole}; return upd; }); setImageToCrop(null); }} />}
       <OnboardingTour isOpen={showTour} onClose={() => setShowTour(false)} isDarkMode={isDark} />
     </div>

@@ -163,7 +163,7 @@ GOLDENE REGELN FÜR MAXIMALE QUALITÄT:
 
       const wantsEyeCover = /sonnenbrille|sunglasses|augenbinde|blindfold|schlafmaske|brille/i.test(cleanPrompt);
       const hasExplicitTattoos = options?.hasTattoos === true || /tattoo|tätowier/i.test(cleanPrompt);
-      const wantsHairChange = /(?:haar|hair|frisur|perücke|wig).*(?:färb|gefärbt|getönt|blond|rot|pink|blau|grün|weiß|silber|grau|blumen|pfingstrosen)|blumenhaar/i.test(cleanPrompt);
+      const wantsHairChange = /(?:haar|hair|frisur|perücke|wig).*(?:änder|wechs|neu|vorschau|färb|gefärbt|getönt|blond|rot|pink|blau|grün|weiß|silber|grau|blumen|pfingstrosen)|blumenhaar|kurzhaarfrisur|\b(?:bob|kitty cut|birkin bangs|long layers|pixie cut|glatze|soft mullet|mod cut|textured crop|buzz cut|side part|crew cut|quiff|ponny|pony)\b/i.test(cleanPrompt);
 
       const imageParts: any[] = [];
       let multiReferenceDirective = "";

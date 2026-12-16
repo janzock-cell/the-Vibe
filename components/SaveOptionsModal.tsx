@@ -4,10 +4,11 @@ import Spinner from './Spinner';
 
 interface SaveOptionsModalProps {
   data: { url: string; originalFileName: string; mimeType: string }; // mimeType hinzugefügt
+  imageFilter?: string;
   onClose: () => void;
 }
 
-const SaveOptionsModal: React.FC<SaveOptionsModalProps> = ({ data, onClose }) => {
+const SaveOptionsModal: React.FC<SaveOptionsModalProps> = ({ data, imageFilter, onClose }) => {
   const isVideo = data.mimeType.startsWith('video/');
   const defaultFormat = isVideo ? 'mp4' : 'jpeg';
   const [format, setFormat] = useState<'jpeg' | 'png' | 'mp4'>(defaultFormat);
@@ -46,6 +47,9 @@ const SaveOptionsModal: React.FC<SaveOptionsModalProps> = ({ data, onClose }) =>
             canvas.height = image.height;
             const ctx = canvas.getContext('2d');
             if (ctx) {
+              if (imageFilter) {
+                ctx.filter = imageFilter;
+              }
               ctx.drawImage(image, 0, 0);
               const dataUrl = canvas.toDataURL(`image/${format}`, format === 'jpeg' ? quality / 100 : undefined);
               const link = document.createElement('a');
@@ -66,7 +70,7 @@ const SaveOptionsModal: React.FC<SaveOptionsModalProps> = ({ data, onClose }) =>
       alert("Fehler beim Herunterladen der Datei.");
     } 
     finally { setTimeout(() => { setIsDownloading(false); onClose(); }, 300); }
-  }, [data, format, quality, onClose, isVideo]);
+  }, [data, format, quality, imageFilter, onClose, isVideo]);
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={onClose}>
@@ -79,7 +83,7 @@ const SaveOptionsModal: React.FC<SaveOptionsModalProps> = ({ data, onClose }) =>
           {isVideo ? (
             <video src={data.url} controls loop muted playsInline className="w-full h-auto max-h-64 object-contain rounded-lg bg-gray-900/50" />
           ) : (
-            <img src={data.url} alt="Preview" className="w-full h-auto max-h-64 object-contain rounded-lg bg-gray-900/50" />
+            <img src={data.url} alt="Preview" className="w-full h-auto max-h-64 object-contain rounded-lg bg-gray-900/50" style={imageFilter ? { filter: imageFilter } : undefined} />
           )}
         </div>
         <div className="space-y-6">
