@@ -31,15 +31,36 @@ function getAiClient(): GoogleGenAI {
   });
 }
 
+const ALLOWED_ORIGINS = new Set([
+  "https://the-vibe-studio.netlify.app",
+  "https://localhost",
+  "http://localhost",
+  "capacitor://localhost",
+  "http://localhost:3000",
+  "https://localhost:3000",
+  "http://localhost:5173",
+  "http://127.0.0.1:3000",
+  "http://127.0.0.1:5173",
+  "http://localhost:8888",
+]);
+
 export const handler: Handler = async (event) => {
-  const CORS_HEADERS = {
-    "Access-Control-Allow-Origin": "*",
+  const origin = event.headers?.origin || event.headers?.Origin || "";
+  const isAllowedOrigin = !origin || ALLOWED_ORIGINS.has(origin);
+  const CORS_HEADERS: Record<string, string> = {
+    ...(origin && isAllowedOrigin ? { "Access-Control-Allow-Origin": origin } : {}),
+    "Vary": "Origin",
+    "X-Content-Type-Options": "nosniff",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   };
 
   if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 204, headers: CORS_HEADERS, body: "" };
+    return { statusCode: isAllowedOrigin ? 204 : 403, headers: CORS_HEADERS, body: "" };
+  }
+
+  if (!isAllowedOrigin) {
+    return { statusCode: 403, headers: CORS_HEADERS, body: JSON.stringify({ error: "Origin not allowed" }) };
   }
 
   if (event.httpMethod !== "POST") {
